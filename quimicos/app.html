@@ -431,7 +431,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 0.85rem;
-      min-width: 580px;
+      min-width: 620px;
     }
 
     th, td {
@@ -461,6 +461,16 @@
     .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
     .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
     .badge-err { background: var(--err-bg); color: var(--err-text); }
+
+    .alert-box {
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      border: 1px solid #fcd34d;
+      background: #fffbeb;
+      color: #78350f;
+    }
 
     .hero-banner {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #7f1d1d 100%);
@@ -594,6 +604,10 @@
         <span>📦 Inventario</span>
       </button>
 
+      <button type="button" class="nav-btn" data-module="cobros" data-title="Cuentas por Cobrar / Cuotas">
+        <span>⏳ Cuentas por Cobrar</span>
+      </button>
+
       <button type="button" class="nav-btn" data-module="historial_mp" data-title="Historial de Materia Prima">
         <span>🗂️ Historial Materia Prima</span>
       </button>
@@ -657,7 +671,7 @@
             <div>
               <h2 id="heroCompanyTitle" style="font-size:1.3rem;">Pegamentos y Resinas El Varón</h2>
               <p style="font-size:0.86rem;color:#e2e8f0;margin-top:4px;">
-                Pega Blanca El Varón · Productos de Manufactura — Barquisimeto, Estado Lara
+                Pega Blanca El Varón · Control Operativo y Presupuestos — Barquisimeto, Estado Lara
               </p>
             </div>
           </div>
@@ -665,10 +679,15 @@
             <button type="button" class="btn btn-success" onclick="openModule('quimicos', 'Creación de Productos Químicos')">
               + Crear Producto Químico
             </button>
+            <button type="button" class="btn btn-amber" onclick="openModule('cobros', 'Cuentas por Cobrar / Cuotas')">
+              ⏳ Cuotas / Fiados
+            </button>
             <a href="factura.html" class="btn btn-primary">🧾 Emitir Factura</a>
             <a href="factura.html?modo=presupuesto" class="btn btn-amber">📋 Emitir Presupuesto</a>
           </div>
         </div>
+
+        <div id="homeDueAlerts" class="alert-box" style="display:none;"></div>
 
         <div class="grid-4">
           <div class="card">
@@ -687,9 +706,9 @@
             <div class="kpi-sub" id="dashSalesBs">Bs. 0,00</div>
           </div>
           <div class="card">
-            <div class="kpi-label">Estimación de Resultado</div>
-            <div class="kpi-value" id="dashProfitUsd">$0.00</div>
-            <div class="kpi-sub" id="dashProfitStatus">Calculando...</div>
+            <div class="kpi-label">Por Cobrar en Cuotas</div>
+            <div class="kpi-value" id="dashReceivableUsd">$0.00</div>
+            <div class="kpi-sub" id="dashReceivableBs">Bs. 0,00</div>
           </div>
         </div>
       </section>
@@ -926,6 +945,72 @@
         </div>
       </section>
 
+      <section class="module-section" id="mod-cobros">
+        <div class="card">
+          <div class="card-header">
+            <h2>Cuentas por Cobrar / Ventas a Cuotas o Fiadas</h2>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-dark btn-sm" id="requestNotifPermBtn">🔔 Activar Notificación en Teléfono/Navegador</button>
+              <button type="button" class="btn btn-outline btn-sm" id="testNotifBtn">Probar Alerta</button>
+            </div>
+          </div>
+
+          <div id="creditAlertBanner" class="alert-box" style="display:none;"></div>
+
+          <form id="creditForm">
+            <div class="form-grid">
+              <div class="field">
+                <label>Cliente / Distribuidora</label>
+                <input type="text" id="credClient" placeholder="Ej. Distribuidora Central" required />
+              </div>
+              <div class="field">
+                <label>Producto / Detalle (Ej. 50 productos)</label>
+                <input type="text" id="credDetail" placeholder="Ej. 50 Pegas Blancas El Varón" required />
+              </div>
+              <div class="field">
+                <label>Monto Total ($ USD)</label>
+                <input type="number" step="0.01" min="0.01" id="credTotalUsd" value="250.00" required />
+              </div>
+              <div class="field">
+                <label>Inicial Abonada ($ USD)</label>
+                <input type="number" step="0.01" min="0" id="credInitialUsd" value="50.00" required />
+              </div>
+              <div class="field">
+                <label>Plazo de Cobro (Días)</label>
+                <input type="number" step="1" min="1" id="credDays" value="7" required />
+              </div>
+            </div>
+
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary">+ Registrar Cuenta por Cobrar y Programar Conteo</button>
+              <span id="credBalancePreview" style="font-size:0.86rem;font-weight:800;color:var(--primary-dark);"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Cronómetro Regresivo de Cuotas y Alertas (1 Día Antes y Mismo Día)</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cliente / Detalle</th>
+                  <th>Total / Inicial</th>
+                  <th>Debe ($)</th>
+                  <th>Debe (Bs.)</th>
+                  <th>Cuenta Regresiva</th>
+                  <th>Alerta</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="creditsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <section class="module-section" id="mod-historial_mp">
         <div class="card">
           <div class="card-header">
@@ -1140,7 +1225,8 @@
       RAW_MATERIALS: "elvaron_raw_materials_v1",
       HIST_MP: "elvaron_hist_mp_v1",
       HIST_INV: "elvaron_hist_inv_v1",
-      INVOICES: "elvaron_invoices_v1"
+      INVOICES: "elvaron_invoices_v1",
+      CREDITS: "elvaron_credits_v1"
     };
 
     const sessionRaw = localStorage.getItem(KEYS.SESSION);
@@ -1153,7 +1239,7 @@
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2600);
+      setTimeout(() => t.classList.remove("show"), 2800);
     }
 
     function getConfig() {
@@ -1250,6 +1336,18 @@
       }
     }
 
+    function getCredits() {
+      try {
+        return JSON.parse(localStorage.getItem(KEYS.CREDITS) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCredits(list) {
+      localStorage.setItem(KEYS.CREDITS, JSON.stringify(list));
+    }
+
     function getUsers() {
       const defaults = [
         { id: "usr-manager-01", name: "Gerente Principal", email: "manager@quimicoselvaron.com", role: "Administrador", password: "david1999@@" }
@@ -1332,9 +1430,7 @@
           <text x="50" y="58" text-anchor="middle" fill="#fff" font-size="30" font-weight="900">EV</text>
         </svg>
       `;
-      const logoHtml = cfg.customLogo
-        ? `<img src="${cfg.customLogo}" alt="Logo" />`
-        : svgFallback;
+      const logoHtml = cfg.customLogo ? `<img src="${cfg.customLogo}" alt="Logo" />` : svgFallback;
 
       document.getElementById("sidebarLogo").innerHTML = logoHtml;
       document.getElementById("heroLogo").innerHTML = logoHtml;
@@ -1376,9 +1472,13 @@
       const rawList = getRawMaterials();
       const products = getProducts();
       const invoices = getInvoices();
+      const credits = getCredits();
 
       const totalMpInvestment = rawList.reduce((acc, m) => acc + Number(m.qty || 0) * Number(m.unitCostUsd || 0), 0);
       const stockValueUsd = products.reduce((acc, p) => acc + Number(p.stock || 0) * Number(p.costUsd || 0), 0);
+      const pendingCreditsUsd = credits
+        .filter((c) => !c.paid)
+        .reduce((acc, c) => acc + Math.max(0, Number(c.totalUsd || 0) - Number(c.paidUsd || 0)), 0);
 
       const periodInvoices = filterByPeriod(invoices, period);
       const periodSalesUsd = periodInvoices.reduce((acc, f) => acc + Number(f.totalUsd || 0), 0);
@@ -1394,9 +1494,8 @@
       document.getElementById("dashStockBs").textContent = formatBs(stockValueUsd * rate);
       document.getElementById("dashSalesUsd").textContent = formatUsd(allSalesUsd);
       document.getElementById("dashSalesBs").textContent = formatBs(allSalesUsd * rate);
-      document.getElementById("dashProfitUsd").textContent = formatUsd(stockValueUsd + allSalesUsd - totalMpInvestment);
-      document.getElementById("dashProfitStatus").textContent =
-        stockValueUsd + allSalesUsd >= totalMpInvestment ? "Estimación positiva / ganancia" : "En recuperación de inversión";
+      document.getElementById("dashReceivableUsd").textContent = formatUsd(pendingCreditsUsd);
+      document.getElementById("dashReceivableBs").textContent = formatBs(pendingCreditsUsd * rate);
 
       document.getElementById("stInvestUsd").textContent = formatUsd(periodInvestUsd);
       document.getElementById("stInvestBs").textContent = formatBs(periodInvestUsd * rate);
@@ -1490,7 +1589,7 @@
 
       e.target.reset();
       renderAll();
-      showToast(`Producto químico "${name}" creado y disponible en inventario y factura.`);
+      showToast(`Producto químico "${name}" creado.`);
     });
 
     function renderRawMaterials() {
@@ -1530,8 +1629,7 @@
       const list = getRawMaterials();
       const item = list.find((m) => m.id === id);
       if (!item) return;
-      const nextQty = Math.max(0, Number(item.qty || 0) + delta);
-      item.qty = nextQty;
+      item.qty = Math.max(0, Number(item.qty || 0) + delta);
       saveRawMaterials(list);
 
       const hist = getHistMp();
@@ -1662,6 +1760,180 @@
       e.target.reset();
       renderAll();
       showToast("Producto agregado al inventario.");
+    });
+
+    function updateCreditPreview() {
+      const total = Number(document.getElementById("credTotalUsd").value || 0);
+      const init = Number(document.getElementById("credInitialUsd").value || 0);
+      const days = Math.max(1, Number(document.getElementById("credDays").value || 1));
+      const balance = Math.max(0, total - init);
+      const rate = Number(getConfig().rateBcv || 1);
+      const dueDate = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+      document.getElementById("credBalancePreview").textContent =
+        `Saldo pendiente: ${formatUsd(balance)} (${formatBs(balance * rate)}) · Vence: ${dueDate.toLocaleDateString("es-VE")}`;
+    }
+
+    ["credTotalUsd", "credInitialUsd", "credDays"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateCreditPreview);
+    });
+
+    function triggerDeviceNotification(title, body) {
+      showToast(`${title}: ${body}`);
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification(title, { body });
+        } catch (e) {}
+      }
+    }
+
+    document.getElementById("requestNotifPermBtn").addEventListener("click", async () => {
+      if (!("Notification" in window)) {
+        showToast("Este navegador no soporta notificaciones nativas; se usarán alertas en pantalla.");
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      showToast(perm === "granted" ? "Notificaciones activadas en el dispositivo." : "Permiso de notificación no concedido.");
+    });
+
+    document.getElementById("testNotifBtn").addEventListener("click", () => {
+      triggerDeviceNotification("Recordatorio El Varón", "Prueba de alerta de cobro o cuota.");
+    });
+
+    function getCountdownInfo(dueIso) {
+      const diffMs = new Date(dueIso).getTime() - Date.now();
+      const totalHours = Math.ceil(diffMs / (1000 * 60 * 60));
+      const daysLeft = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const hoursRem = Math.max(0, Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)));
+
+      if (diffMs <= 0) {
+        return { label: "Vencido hoy / en cobro", alertKind: "today" };
+      }
+      if (totalHours <= 24) {
+        return { label: `En ${totalHours}h (Mismo día)`, alertKind: "today" };
+      }
+      if (daysLeft === 1) {
+        return { label: `1 día y ${hoursRem}h`, alertKind: "one_day" };
+      }
+      return { label: `${daysLeft}d ${hoursRem}h`, alertKind: "normal" };
+    }
+
+    function renderCredits() {
+      const cfg = getConfig();
+      const rate = Number(cfg.rateBcv || 1);
+      const credits = getCredits();
+      const tbody = document.getElementById("creditsTbody");
+
+      const urgentMsgs = [];
+
+      tbody.innerHTML = credits.length
+        ? credits
+            .map((c) => {
+              const balanceUsd = Math.max(0, Number(c.totalUsd || 0) - Number(c.paidUsd || 0));
+              const cd = getCountdownInfo(c.dueDate);
+              let badgeHtml = `<span class="badge badge-ok">En curso</span>`;
+              if (c.paid || balanceUsd <= 0) {
+                badgeHtml = `<span class="badge badge-ok">Pagado</span>`;
+              } else if (cd.alertKind === "today") {
+                badgeHtml = `<span class="badge badge-err">¡Cobro hoy!</span>`;
+                urgentMsgs.push(`Hoy toca cobro a ${c.client} (${formatUsd(balanceUsd)}).`);
+              } else if (cd.alertKind === "one_day") {
+                badgeHtml = `<span class="badge badge-warn">¡Vence mañana (1 día antes)!</span>`;
+                urgentMsgs.push(`Mañana vence el cobro de ${c.client} (${formatUsd(balanceUsd)}).`);
+              }
+
+              return `
+                <tr>
+                  <td>
+                    <strong>${c.client}</strong><br />
+                    <span style="font-size:0.78rem;color:var(--muted);">${c.detail} · Vence: ${new Date(c.dueDate).toLocaleDateString("es-VE")}</span>
+                  </td>
+                  <td>
+                    Total: <strong>${formatUsd(c.totalUsd)}</strong><br />
+                    Inicial/Abono: ${formatUsd(c.paidUsd)}
+                  </td>
+                  <td><strong>${formatUsd(balanceUsd)}</strong></td>
+                  <td>${formatBs(balanceUsd * rate)}</td>
+                  <td><strong>${c.paid ? "Completado" : cd.label}</strong></td>
+                  <td>${badgeHtml}</td>
+                  <td style="display:flex;gap:6px;flex-wrap:wrap;">
+                    ${!c.paid ? `<button type="button" class="btn btn-success btn-sm" onclick="registerInstallment('${c.id}')">Abonar</button>` : ""}
+                    <button type="button" class="btn btn-danger btn-sm" onclick="deleteCredit('${c.id}')">Eliminar</button>
+                  </td>
+                </tr>
+              `;
+            })
+            .join("")
+        : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">No hay cuentas por cobrar o cuotas registradas.</td></tr>`;
+
+      const alertText = urgentMsgs.length ? "🔔 Alertas de cobro: " + urgentMsgs.join(" ") : "";
+      const creditBanner = document.getElementById("creditAlertBanner");
+      const homeBanner = document.getElementById("homeDueAlerts");
+      if (alertText) {
+        creditBanner.style.display = "block";
+        creditBanner.textContent = alertText;
+        homeBanner.style.display = "block";
+        homeBanner.textContent = alertText;
+      } else {
+        creditBanner.style.display = "none";
+        homeBanner.style.display = "none";
+      }
+    }
+
+    function registerInstallment(id) {
+      const amountStr = prompt("Monto del abono en USD ($):");
+      if (!amountStr) return;
+      const amt = Number(amountStr);
+      if (isNaN(amt) || amt <= 0) {
+        showToast("Monto inválido.");
+        return;
+      }
+      const list = getCredits();
+      const item = list.find((c) => c.id === id);
+      if (!item) return;
+      item.paidUsd = Math.min(Number(item.totalUsd || 0), Number(item.paidUsd || 0) + amt);
+      if (item.paidUsd >= Number(item.totalUsd || 0)) {
+        item.paid = true;
+      }
+      saveCredits(list);
+      renderAll();
+      showToast("Abono registrado.");
+    }
+
+    function deleteCredit(id) {
+      saveCredits(getCredits().filter((c) => c.id !== id));
+      renderAll();
+      showToast("Cuenta por cobrar eliminada.");
+    }
+
+    document.getElementById("creditForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const client = document.getElementById("credClient").value.trim();
+      const detail = document.getElementById("credDetail").value.trim();
+      const totalUsd = Number(document.getElementById("credTotalUsd").value || 0);
+      const paidUsd = Number(document.getElementById("credInitialUsd").value || 0);
+      const days = Math.max(1, Number(document.getElementById("credDays").value || 1));
+      if (!client || !detail || totalUsd <= 0) return;
+
+      const dueDate = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+      const list = getCredits();
+      list.unshift({
+        id: "cred-" + Date.now(),
+        createdAt: new Date().toISOString(),
+        client,
+        detail,
+        totalUsd,
+        paidUsd: Math.min(totalUsd, paidUsd),
+        days,
+        dueDate,
+        paid: paidUsd >= totalUsd
+      });
+      saveCredits(list);
+      e.target.reset();
+      document.getElementById("credTotalUsd").value = "250.00";
+      document.getElementById("credInitialUsd").value = "50.00";
+      document.getElementById("credDays").value = "7";
+      renderAll();
+      showToast(`Cuenta por cobrar registrada para ${client} en ${days} días.`);
     });
 
     function renderHistories() {
@@ -1879,12 +2151,15 @@
       renderChemProducts();
       renderRawMaterials();
       renderInventory();
+      renderCredits();
       renderHistories();
       renderUsers();
       updateCalculator();
+      updateCreditPreview();
     }
 
     renderAll();
+    setInterval(renderCredits, 60000);
   </script>
 </body>
 </html>
