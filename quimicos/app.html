@@ -311,6 +311,7 @@
 
     .btn-primary { background: var(--primary); color: #ffffff; }
     .btn-primary:hover { background: var(--primary-dark); }
+    .btn-amber { background: var(--accent); color: #ffffff; }
     .btn-dark { background: #0f172a; color: #ffffff; }
     .btn-outline { background: #ffffff; color: var(--text); border: 1px solid var(--border); }
     .btn-success { background: #15803d; color: #ffffff; }
@@ -606,7 +607,7 @@
       </button>
 
       <a href="factura.html" class="nav-btn" style="text-decoration:none;">
-        <span>🧾 Facturación (factura.html)</span>
+        <span>🧾 Facturación y Presupuestos</span>
         <span>↗</span>
       </a>
 
@@ -642,7 +643,8 @@
 
       <div class="topbar-right">
         <span class="rate-pill" id="topbarRateBadge">Tasa BCV: Bs. 48,50 / $</span>
-        <a href="factura.html" class="btn btn-primary">Ir a Facturar</a>
+        <a href="factura.html" class="btn btn-primary">Ir a Factura</a>
+        <a href="factura.html?modo=presupuesto" class="btn btn-amber">Ir a Presupuesto</a>
         <button type="button" class="btn btn-outline" id="logoutBtn">Cerrar Sesión</button>
       </div>
     </header>
@@ -664,6 +666,7 @@
               + Crear Producto Químico
             </button>
             <a href="factura.html" class="btn btn-primary">🧾 Emitir Factura</a>
+            <a href="factura.html?modo=presupuesto" class="btn btn-amber">📋 Emitir Presupuesto</a>
           </div>
         </div>
 
@@ -856,7 +859,7 @@
                   <th>Costo Unit. ($)</th>
                   <th>Total ($)</th>
                   <th>Total (Bs.)</th>
-                  <th>Ajuste Rápido</th>
+                  <th>Ajuste y Eliminar</th>
                 </tr>
               </thead>
               <tbody id="rawMaterialsTbody"></tbody>
@@ -914,7 +917,7 @@
                   <th>Costo Total ($)</th>
                   <th>Precio Venta ($)</th>
                   <th>Precio Venta (Bs.)</th>
-                  <th>Movimiento</th>
+                  <th>Movimiento y Eliminar</th>
                 </tr>
               </thead>
               <tbody id="inventoryTbody"></tbody>
@@ -947,7 +950,7 @@
                   <th>Tipo</th>
                   <th>Cantidad</th>
                   <th>Total ($)</th>
-                  <th>Acciones</th>
+                  <th>Acción</th>
                 </tr>
               </thead>
               <tbody id="histMpTbody"></tbody>
@@ -980,7 +983,7 @@
                   <th>Movimiento</th>
                   <th>Cantidad</th>
                   <th>Valor ($)</th>
-                  <th>Acciones</th>
+                  <th>Acción</th>
                 </tr>
               </thead>
               <tbody id="histInvTbody"></tbody>
@@ -993,7 +996,11 @@
         <div class="card">
           <div class="card-header">
             <h2>Calculadora de Precios ($ ↔ Bs. BCV)</h2>
-            <span class="rate-pill" id="calcRateLabel">Tasa activa: Bs. 48,50</span>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <label for="calcRateInput" style="font-size:0.82rem;font-weight:700;">Tasa ($ → Bs.):</label>
+              <input type="number" step="0.01" min="0.01" id="calcRateInput" style="width:110px;padding:6px 9px;border:1px solid var(--border);border-radius:8px;" />
+              <button type="button" class="btn btn-dark btn-sm" id="saveCalcRateBtn">Guardar Tasa</button>
+            </div>
           </div>
 
           <div class="grid-2">
@@ -1006,6 +1013,9 @@
               <p style="font-size:1.15rem;font-weight:800;color:var(--primary-dark);" id="calcUsdToBsResult">
                 = Bs. 485,00
               </p>
+              <div style="margin-top:10px;">
+                <button type="button" class="btn btn-outline btn-sm" id="clearCalcUsdBtn">Eliminar / Limpiar</button>
+              </div>
             </div>
 
             <div class="card" style="margin-bottom:0;background:#f8fafc;">
@@ -1017,6 +1027,9 @@
               <p style="font-size:1.15rem;font-weight:800;color:#15803d;" id="calcBsToUsdResult">
                 = $10.00 USD
               </p>
+              <div style="margin-top:10px;">
+                <button type="button" class="btn btn-outline btn-sm" id="clearCalcBsBtn">Eliminar / Limpiar</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1328,7 +1341,7 @@
       document.getElementById("sidebarCompanyName").textContent = cfg.companyName;
       document.getElementById("heroCompanyTitle").textContent = cfg.companyName;
       document.getElementById("topbarRateBadge").textContent = `Tasa BCV: ${formatBs(cfg.rateBcv)} / $`;
-      document.getElementById("calcRateLabel").textContent = `Tasa activa: ${formatBs(cfg.rateBcv)}`;
+      document.getElementById("calcRateInput").value = Number(cfg.rateBcv || 48.5);
 
       if (activeSession) {
         document.getElementById("activeUserLabel").textContent = `${activeSession.name} (${activeSession.role})`;
@@ -1496,9 +1509,10 @@
               <td>${formatUsd(m.unitCostUsd)}</td>
               <td>${formatUsd(totalUsd)}</td>
               <td>${formatBs(totalUsd * rate)}</td>
-              <td>
+              <td style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button type="button" class="btn btn-outline btn-sm" onclick="adjustMp('${m.id}', 10)">+10</button>
                 <button type="button" class="btn btn-outline btn-sm" onclick="adjustMp('${m.id}', -10)">-10</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteRawMaterial('${m.id}')">Eliminar</button>
               </td>
             </tr>
           `;
@@ -1506,11 +1520,18 @@
         .join("");
     }
 
+    function deleteRawMaterial(id) {
+      saveRawMaterials(getRawMaterials().filter((m) => m.id !== id));
+      renderAll();
+      showToast("Materia prima eliminada.");
+    }
+
     function adjustMp(id, delta) {
       const list = getRawMaterials();
       const item = list.find((m) => m.id === id);
       if (!item) return;
-      item.qty = Math.max(0, Number(item.qty || 0) + delta);
+      const nextQty = Math.max(0, Number(item.qty || 0) + delta);
+      item.qty = nextQty;
       saveRawMaterials(list);
 
       const hist = getHistMp();
@@ -1572,9 +1593,10 @@
             <td>${formatUsd(Number(p.stock || 0) * Number(p.costUsd || 0))}</td>
             <td>${formatUsd(p.priceUsd)}</td>
             <td>${formatBs(Number(p.priceUsd || 0) * rate)}</td>
-            <td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" class="btn btn-outline btn-sm" onclick="adjustStock('${p.id}', 5)">+5</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="adjustStock('${p.id}', -5)">-5</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Eliminar</button>
             </td>
           </tr>
         `
@@ -1685,11 +1707,13 @@
     function deleteHistMp(id) {
       saveHistMp(getHistMp().filter((x) => x.id !== id));
       renderHistories();
+      showToast("Registro eliminado del historial de materia prima.");
     }
 
     function deleteHistInv(id) {
       saveHistInv(getHistInv().filter((x) => x.id !== id));
       renderHistories();
+      showToast("Registro eliminado del historial de inventario.");
     }
 
     document.getElementById("filterHistMp").addEventListener("change", renderHistories);
@@ -1721,14 +1745,39 @@
     });
 
     function updateCalculator() {
-      const rate = Number(getConfig().rateBcv || 1);
+      const rate = Number(document.getElementById("calcRateInput").value || getConfig().rateBcv || 1);
       const usd = Number(document.getElementById("calcUsdInput").value || 0);
       const bs = Number(document.getElementById("calcBsInput").value || 0);
       document.getElementById("calcUsdToBsResult").textContent = "= " + formatBs(usd * rate);
       document.getElementById("calcBsToUsdResult").textContent = "= " + formatUsd(rate > 0 ? bs / rate : 0) + " USD";
     }
+
+    document.getElementById("calcRateInput").addEventListener("input", updateCalculator);
     document.getElementById("calcUsdInput").addEventListener("input", updateCalculator);
     document.getElementById("calcBsInput").addEventListener("input", updateCalculator);
+
+    document.getElementById("saveCalcRateBtn").addEventListener("click", () => {
+      const nextRate = Number(document.getElementById("calcRateInput").value || 0);
+      if (nextRate <= 0) {
+        showToast("Ingresa una tasa mayor a cero.");
+        return;
+      }
+      const cfg = getConfig();
+      cfg.rateBcv = nextRate;
+      saveConfig(cfg);
+      renderAll();
+      showToast(`Tasa actualizada a ${formatBs(nextRate)} en todo el sistema.`);
+    });
+
+    document.getElementById("clearCalcUsdBtn").addEventListener("click", () => {
+      document.getElementById("calcUsdInput").value = "";
+      updateCalculator();
+    });
+
+    document.getElementById("clearCalcBsBtn").addEventListener("click", () => {
+      document.getElementById("calcBsInput").value = "";
+      updateCalculator();
+    });
 
     document.getElementById("companySettingsForm").addEventListener("submit", (e) => {
       e.preventDefault();
