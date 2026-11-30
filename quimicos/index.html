@@ -33,13 +33,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
       color: var(--text-main);
     }
 
     .auth-shell {
       width: 100%;
-      max-width: 940px;
+      max-width: 960px;
       background: var(--bg-card);
       border-radius: 20px;
       overflow: hidden;
@@ -51,11 +51,11 @@
     .brand-panel {
       background: linear-gradient(155deg, #1e293b 0%, #0f172a 55%, #450a0a 100%);
       color: #ffffff;
-      padding: 40px 32px;
+      padding: 36px 28px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      position: relative;
+      gap: 20px;
     }
 
     .brand-header {
@@ -63,13 +63,13 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 14px;
+      gap: 12px;
     }
 
     .logo-frame {
-      width: 112px;
-      height: 112px;
-      border-radius: 22px;
+      width: 104px;
+      height: 104px;
+      border-radius: 20px;
       background: rgba(255, 255, 255, 0.08);
       border: 2px solid rgba(255, 255, 255, 0.18);
       display: flex;
@@ -87,27 +87,26 @@
     }
 
     .brand-title {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 800;
-      letter-spacing: 0.4px;
       line-height: 1.25;
     }
 
     .brand-sub {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: #cbd5e1;
       line-height: 1.45;
     }
 
     .brand-badge {
       display: inline-block;
-      margin-top: 6px;
+      margin-top: 4px;
       padding: 5px 12px;
       border-radius: 999px;
       background: rgba(217, 119, 6, 0.22);
       border: 1px solid rgba(251, 191, 36, 0.45);
       color: #fde68a;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.6px;
@@ -115,16 +114,17 @@
 
     .brand-footer {
       border-top: 1px solid rgba(255, 255, 255, 0.14);
-      padding-top: 16px;
+      padding-top: 14px;
       font-size: 0.78rem;
-      color: #94a3b8;
+      color: #cbd5e1;
       display: flex;
       flex-direction: column;
       gap: 4px;
+      word-break: break-word;
     }
 
     .form-panel {
-      padding: 40px 38px;
+      padding: 36px 34px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -145,26 +145,26 @@
     }
 
     .form-title {
-      font-size: 1.55rem;
+      font-size: 1.5rem;
       font-weight: 800;
       color: var(--text-main);
       margin-bottom: 6px;
     }
 
     .form-desc {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--text-muted);
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       line-height: 1.45;
     }
 
     .field {
-      margin-bottom: 16px;
+      margin-bottom: 15px;
     }
 
     .field label {
       display: block;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       margin-bottom: 6px;
       color: #1e293b;
@@ -178,12 +178,12 @@
 
     .input-wrap input {
       width: 100%;
-      padding: 12px 44px 12px 14px;
+      padding: 12px 56px 12px 14px;
       border: 1.5px solid var(--border);
       border-radius: 10px;
       font-size: 0.95rem;
-      transition: border-color 0.2s, box-shadow 0.2s;
       outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     .input-wrap input:focus {
@@ -194,20 +194,23 @@
     .toggle-pass {
       position: absolute;
       right: 10px;
-      background: none;
-      border: none;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
       cursor: pointer;
-      color: var(--text-muted);
-      font-size: 0.82rem;
+      color: #334155;
+      font-size: 0.76rem;
       font-weight: 700;
-      padding: 4px 6px;
+      padding: 4px 8px;
     }
 
     .row-actions {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 20px;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
       font-size: 0.84rem;
     }
 
@@ -217,7 +220,6 @@
       color: var(--primary);
       font-weight: 700;
       cursor: pointer;
-      text-decoration: none;
       padding: 0;
     }
 
@@ -232,18 +234,9 @@
       border-radius: 10px;
       background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
       color: #ffffff;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.12s, opacity 0.2s;
-    }
-
-    .btn-primary:hover {
-      opacity: 0.96;
-    }
-
-    .btn-primary:active {
-      transform: scale(0.99);
     }
 
     .btn-secondary {
@@ -254,7 +247,7 @@
       border-radius: 10px;
       background: #f8fafc;
       color: #334155;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -262,7 +255,7 @@
     .alert {
       padding: 12px 14px;
       border-radius: 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       line-height: 1.45;
       margin-bottom: 16px;
       display: none;
@@ -289,7 +282,7 @@
       border: 1px dashed #cbd5e1;
       border-radius: 12px;
       padding: 14px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       font-size: 0.84rem;
       color: #334155;
       display: none;
@@ -313,7 +306,7 @@
     }
 
     .hint-bar {
-      margin-top: 22px;
+      margin-top: 20px;
       padding-top: 14px;
       border-top: 1px solid var(--border);
       font-size: 0.78rem;
@@ -321,27 +314,29 @@
       line-height: 1.45;
     }
 
-    @media (max-width: 780px) {
+    @media (max-width: 820px) {
       .auth-shell {
         grid-template-columns: 1fr;
+        border-radius: 16px;
       }
       .brand-panel {
-        padding: 28px 22px;
+        padding: 24px 20px;
+      }
+      .logo-frame {
+        width: 86px;
+        height: 86px;
       }
       .form-panel {
-        padding: 28px 22px;
+        padding: 24px 20px;
       }
     }
   </style>
 </head>
 <body>
   <div class="auth-shell">
-    <!-- Panel Izquierdo: Logo y Datos de Empresa -->
     <aside class="brand-panel">
       <div class="brand-header">
-        <div class="logo-frame" id="brandLogoContainer">
-          <!-- Logo dinámico o emblema SVG por defecto -->
-        </div>
+        <div class="logo-frame" id="brandLogoContainer"></div>
         <div class="brand-title" id="companyNameDisplay">Pegamentos y Resinas El Varón</div>
         <div class="brand-sub" id="companySubDisplay">
           Pega Blanca El Varón · Productos de Manufactura<br />
@@ -356,13 +351,11 @@
       </div>
     </aside>
 
-    <!-- Panel Derecho: Inicio de Sesión y Recuperación -->
     <main class="form-panel">
-      <!-- VISTA 1: INICIAR SESIÓN -->
       <div class="view-box active" id="loginView">
         <h1 class="form-title">Iniciar Sesión</h1>
         <p class="form-desc">
-          Ingresa con tu correo o usuario registrado para acceder al sistema de manufactura, inventario y facturación.
+          Ingresa con tu correo o usuario inscrito para acceder al panel de manufactura, inventario y facturación.
         </p>
 
         <div class="alert" id="loginAlert"></div>
@@ -411,16 +404,14 @@
         </div>
       </div>
 
-      <!-- VISTA 2: OLVIDASTE TU CLAVE / RECUPERAR CLAVE -->
       <div class="view-box" id="forgotView">
         <h2 class="form-title">Recuperar Clave</h2>
         <p class="form-desc">
-          Escribe tu correo electrónico inscrito en los usuarios del sistema. Si el correo está registrado, enviaremos la notificación de recuperación a esa dirección.
+          Escribe tu correo electrónico inscrito en los usuarios del sistema. Si está registrado, enviaremos el código de recuperación a ese correo.
         </p>
 
         <div class="alert" id="forgotAlert"></div>
 
-        <!-- Paso A: Solicitar correo inscrito -->
         <form id="requestRecoveryForm" novalidate>
           <div class="field">
             <label for="recoveryEmail">Correo Electrónico Inscrito</label>
@@ -439,7 +430,6 @@
           <button type="button" class="btn-secondary" id="backToLoginFromForgot">Volver a Iniciar Sesión</button>
         </form>
 
-        <!-- Paso B: Validar código enviado y asignar nueva clave -->
         <div class="recovery-box" id="resetStepBox">
           <div>
             <strong>Notificación enviada a:</strong> <span id="verifiedEmailLabel"></span>
@@ -503,10 +493,10 @@
 
     const DEFAULT_CONFIG = {
       companyName: "Pegamentos y Resinas El Varón",
-      brandLabel: "Pega Blanca El Varón · Productos de Manufactura",
       rif: "J-41298540-1",
       email: "manager@quimicoselvaron.com",
       city: "Barquisimeto, Estado Lara - Venezuela",
+      rateBcv: 48.5,
       customLogo: ""
     };
 
@@ -549,7 +539,7 @@
         logoContainer.innerHTML = `<img src="${cfg.customLogo}" alt="Logo de ${cfg.companyName}" />`;
       } else {
         logoContainer.innerHTML = `
-          <svg viewBox="0 0 120 120" width="96" height="96" aria-label="Logo El Varón">
+          <svg viewBox="0 0 120 120" width="90" height="90" aria-label="Logo El Varón">
             <defs>
               <linearGradient id="evGrad" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#ef4444" />
@@ -601,7 +591,6 @@
       }
     }
 
-    // Mostrar / ocultar contraseñas
     document.getElementById("toggleLoginPass").addEventListener("click", function () {
       const input = document.getElementById("loginPassword");
       const isPass = input.type === "password";
@@ -616,7 +605,6 @@
       this.textContent = isPass ? "Ocultar" : "Mostrar";
     });
 
-    // Cambiar entre Login y Recuperar Clave
     document.getElementById("openForgotBtn").addEventListener("click", () => switchView("forgot"));
     document.getElementById("backToLoginFromForgot").addEventListener("click", () => {
       document.getElementById("resetStepBox").classList.remove("show");
@@ -625,7 +613,6 @@
       switchView("login");
     });
 
-    // Inicio de sesión validando usuarios registrados
     document.getElementById("loginForm").addEventListener("submit", function (e) {
       e.preventDefault();
       clearAlert("loginAlert");
@@ -684,15 +671,14 @@
       showAlert(
         "loginAlert",
         "success",
-        `¡Bienvenido/a, <strong>${matchedUser.name}</strong>! Redirigiendo a <code>app.html</code>...`
+        `¡Bienvenido/a, <strong>${matchedUser.name}</strong>! Abriendo el panel principal...`
       );
 
       setTimeout(() => {
         window.location.href = "app.html";
-      }, 650);
+      }, 500);
     });
 
-    // Recuperación de clave: solo si el correo está inscrito en usuarios creados
     let pendingRecovery = null;
 
     document.getElementById("requestRecoveryForm").addEventListener("submit", function (e) {
@@ -736,7 +722,6 @@
       );
     });
 
-    // Restablecer clave
     document.getElementById("resetPasswordForm").addEventListener("submit", function (e) {
       e.preventDefault();
       clearAlert("forgotAlert");
