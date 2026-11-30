@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Principal — Pegamentos y Resinas El Varón</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --sidebar-bg: #0f172a;
+      --sidebar-hover: #1e293b;
+      --primary: #b91c1c;
+      --primary-dark: #7f1d1d;
+      --accent: #d97706;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      z-index: 25;
+    }
+
+    .sidebar-backdrop.show {
+      display: block;
+    }
+
+    .sidebar {
+      width: 280px;
+      min-width: 280px;
+      background: linear-gradient(180deg, #0f172a 0%, #111827 70%, #2a0808 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      transition: width 0.25s ease, min-width 0.25s ease, transform 0.25s ease;
+      position: relative;
+      z-index: 30;
+      box-shadow: 4px 0 20px rgba(15, 23, 42, 0.2);
+    }
+
+    .sidebar.collapsed {
+      width: 0;
+      min-width: 0;
+      overflow: hidden;
+      transform: translateX(-100%);
+    }
+
+    .sidebar-brand {
+      padding: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mini-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .mini-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 3px;
+    }
+
+    .brand-texts {
+      min-width: 0;
+    }
+
+    .brand-texts strong {
+      display: block;
+      font-size: 0.86rem;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-texts span {
+      display: block;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .collapse-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .nav-list {
+      padding: 12px 10px;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #e2e8f0;
+      padding: 11px 13px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: left;
+      transition: background 0.16s, color 0.16s;
+    }
+
+    .nav-btn:hover {
+      background: var(--sidebar-hover);
+      color: #ffffff;
+    }
+
+    .nav-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .sub-menu {
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 14px;
+      margin: 2px 0 6px;
+    }
+
+    .sub-menu.open {
+      display: flex;
+    }
+
+    .sub-btn {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: #cbd5e1;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .sub-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .sub-btn.active {
+      background: rgba(217, 119, 6, 0.25);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fde68a;
+    }
+
+    .sidebar-footer {
+      padding: 12px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .expand-menu-btn {
+      background: var(--text);
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .page-title-group {
+      min-width: 0;
+    }
+
+    .page-title-group h1 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .page-title-group p {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .rate-pill {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-dark { background: #0f172a; color: #ffffff; }
+    .btn-outline { background: #ffffff; color: var(--text); border: 1px solid var(--border); }
+    .btn-success { background: #15803d; color: #ffffff; }
+    .btn-danger { background: #dc2626; color: #ffffff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 7px; }
+
+    .content {
+      padding: 20px;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .module-section {
+      display: none;
+    }
+
+    .module-section.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-header h2 {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .kpi-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.9rem;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 580px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .badge-err { background: var(--err-bg); color: var(--err-text); }
+
+    .hero-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #7f1d1d 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hero-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .hero-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 5px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      z-index: 99;
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    @media (max-width: 900px) {
+      .grid-4, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 275px;
+        min-width: 275px;
+        transform: translateX(0);
+      }
+
+      .sidebar.collapsed {
+        width: 275px;
+        min-width: 275px;
+        transform: translateX(-100%);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .content {
+        padding: 14px;
+      }
+      .card {
+        padding: 14px;
+      }
+      .topbar-right {
+        width: 100%;
+      }
+      .topbar-right .btn {
+        flex: 1 1 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-left">
+        <div class="mini-logo" id="sidebarLogo"></div>
+        <div class="brand-texts">
+          <strong id="sidebarCompanyName">Pegamentos y Resinas El Varón</strong>
+          <span>Pega Blanca El Varón</span>
+        </div>
+      </div>
+      <button type="button" class="collapse-btn" id="collapseSidebarBtn" title="Ocultar menú">◀</button>
+    </div>
+
+    <nav class="nav-list">
+      <button type="button" class="nav-btn active" data-module="inicio" data-title="Inicio">
+        <span>🏠 Inicio</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-module="estadisticas" data-title="Estadísticas de Rentabilidad">
+        <span>📊 Estadísticas</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-module="quimicos" data-title="Creación de Productos Químicos">
+        <span>🧪 Creación de Productos Químicos</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-module="materias" data-title="Materias Primas y Fórmulas">
+        <span>⚗️ Materia Prima</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-module="inventario" data-title="Inventario (Fabricados y Comprados)">
+        <span>📦 Inventario</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-module="historial_mp" data-title="Historial de Materia Prima">
+        <span>🗂️ Historial Materia Prima</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-module="historial_inv" data-title="Historial de Inventario">
+        <span>📋 Historial Inventario</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-module="calculadora" data-title="Calculadora de Precios ($ ↔ Bs. BCV)">
+        <span>💱 Calculadora $ / Bs.</span>
+      </button>
+
+      <a href="factura.html" class="nav-btn" style="text-decoration:none;">
+        <span>🧾 Facturación (factura.html)</span>
+        <span>↗</span>
+      </a>
+
+      <button type="button" class="nav-btn" id="settingsToggleBtn">
+        <span>⚙️ Ajustes</span>
+        <span id="settingsArrow">▾</span>
+      </button>
+      <div class="sub-menu" id="settingsSubMenu">
+        <button type="button" class="sub-btn" data-module="ajustes_general" data-title="Ajustes — Datos Fiscales, Tasa y Logo">
+          🏢 Datos Fiscales, Tasa y Logo
+        </button>
+        <button type="button" class="sub-btn" data-module="usuarios_roles" data-title="Ajustes — Creación de Usuarios y Roles">
+          👥 Creación de Usuarios y Roles
+        </button>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div><strong>Operador:</strong> <span id="activeUserLabel">Gerente Principal</span></div>
+      <div id="activeUserEmailLabel" style="font-size:0.72rem;color:#94a3b8;word-break:break-word;">manager@quimicoselvaron.com</div>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="expand-menu-btn" id="expandMenuBtn">☰ Menú</button>
+        <div class="page-title-group">
+          <h1 id="currentModuleTitle">Inicio</h1>
+          <p id="currentSubHeader">Pegamentos y Resinas El Varón · Barquisimeto, Lara — Venezuela</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span class="rate-pill" id="topbarRateBadge">Tasa BCV: Bs. 48,50 / $</span>
+        <a href="factura.html" class="btn btn-primary">Ir a Facturar</a>
+        <button type="button" class="btn btn-outline" id="logoutBtn">Cerrar Sesión</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="module-section active" id="mod-inicio">
+        <div class="hero-banner">
+          <div class="hero-left">
+            <div class="hero-logo" id="heroLogo"></div>
+            <div>
+              <h2 id="heroCompanyTitle" style="font-size:1.3rem;">Pegamentos y Resinas El Varón</h2>
+              <p style="font-size:0.86rem;color:#e2e8f0;margin-top:4px;">
+                Pega Blanca El Varón · Productos de Manufactura — Barquisimeto, Estado Lara
+              </p>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-success" onclick="openModule('quimicos', 'Creación de Productos Químicos')">
+              + Crear Producto Químico
+            </button>
+            <a href="factura.html" class="btn btn-primary">🧾 Emitir Factura</a>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="card">
+            <div class="kpi-label">Inversión en Insumos</div>
+            <div class="kpi-value" id="dashInvUsd">$0.00</div>
+            <div class="kpi-sub" id="dashInvBs">Bs. 0,00</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Stock Valorizado</div>
+            <div class="kpi-value" id="dashStockUsd">$0.00</div>
+            <div class="kpi-sub" id="dashStockBs">Bs. 0,00</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Ventas Registradas</div>
+            <div class="kpi-value" id="dashSalesUsd">$0.00</div>
+            <div class="kpi-sub" id="dashSalesBs">Bs. 0,00</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Estimación de Resultado</div>
+            <div class="kpi-value" id="dashProfitUsd">$0.00</div>
+            <div class="kpi-sub" id="dashProfitStatus">Calculando...</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="module-section" id="mod-estadisticas">
+        <div class="card">
+          <div class="card-header">
+            <h2>Estadísticas: Inversión, Stock y Ventas (Ganancia / Pérdida)</h2>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <label for="statsPeriod" style="font-size:0.84rem;font-weight:700;">Periodo:</label>
+              <select id="statsPeriod" style="padding:7px 11px;border-radius:8px;border:1px solid var(--border);">
+                <option value="semana">Esta Semana</option>
+                <option value="mes" selected>Este Mes</option>
+                <option value="anio">Este Año</option>
+              </select>
+              <button type="button" class="btn btn-dark btn-sm" id="recalcStatsBtn">Actualizar Cálculo</button>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="card" style="margin-bottom:0;background:#f8fafc;">
+              <div class="kpi-label">Invertido en Periodo</div>
+              <div class="kpi-value" id="stInvestUsd">$0.00</div>
+              <div class="kpi-sub" id="stInvestBs">Bs. 0,00</div>
+            </div>
+            <div class="card" style="margin-bottom:0;background:#f8fafc;">
+              <div class="kpi-label">Valor Actual en Stock</div>
+              <div class="kpi-value" id="stStockUsd">$0.00</div>
+              <div class="kpi-sub" id="stStockBs">Bs. 0,00</div>
+            </div>
+            <div class="card" style="margin-bottom:0;background:#f8fafc;">
+              <div class="kpi-label">Vendido en Periodo</div>
+              <div class="kpi-value" id="stSoldUsd">$0.00</div>
+              <div class="kpi-sub" id="stSoldBs">Bs. 0,00</div>
+            </div>
+            <div class="card" style="margin-bottom:0;background:#f8fafc;">
+              <div class="kpi-label">Estimación (Ganancia / Pérdida)</div>
+              <div class="kpi-value" id="stNetUsd">$0.00</div>
+              <div class="kpi-sub" id="stNetBadge"><span class="badge badge-ok">Evaluando</span></div>
+            </div>
+          </div>
+
+          <p style="margin-top:14px;font-size:0.84rem;color:var(--muted);" id="statsExplanation"></p>
+        </div>
+      </section>
+
+      <section class="module-section" id="mod-quimicos">
+        <div class="card">
+          <div class="card-header">
+            <h2>Creación de Productos Químicos (Pega Blanca, Resinas, Selladores, Pinturas)</h2>
+          </div>
+
+          <form id="chemProductForm">
+            <div class="form-grid">
+              <div class="field">
+                <label>Nombre del Producto Químico</label>
+                <input type="text" id="chemName" placeholder="Ej. Pega Blanca Extra / Resina Poliéster" required />
+              </div>
+              <div class="field">
+                <label>Categoría Química</label>
+                <select id="chemCategory">
+                  <option value="Pega Blanca / PVA">Pega Blanca / PVA</option>
+                  <option value="Resina">Resina</option>
+                  <option value="Adhesivo / Contacto">Adhesivo / Contacto</option>
+                  <option value="Sellador / Impermeabilizante">Sellador / Impermeabilizante</option>
+                  <option value="Pintura / Recubrimiento">Pintura / Recubrimiento</option>
+                  <option value="Otro Producto Químico">Otro Producto Químico</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Unidad de Medida</label>
+                <select id="chemUnit">
+                  <option value="Galón">Galón</option>
+                  <option value="Litro">Litro</option>
+                  <option value="Kilogramo">Kilogramo</option>
+                  <option value="Cuñete">Cuñete</option>
+                  <option value="Unidad">Unidad</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Costo Unitario Base ($ USD)</label>
+                <input type="number" step="0.01" min="0" id="chemCostUsd" value="4.50" required />
+              </div>
+              <div class="field">
+                <label>Precio de Venta ($ USD)</label>
+                <input type="number" step="0.01" min="0" id="chemPriceUsd" value="7.50" required />
+              </div>
+              <div class="field">
+                <label>Stock Inicial a Producir / Ingresar</label>
+                <input type="number" step="0.01" min="0" id="chemInitialStock" value="10" required />
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary">+ Guardar Producto Químico en Catálogo e Inventario</button>
+              <span id="chemPreviewBs" style="font-size:0.85rem;font-weight:700;color:var(--muted);"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Productos Químicos Registrados</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>Categoría</th>
+                  <th>Costo ($)</th>
+                  <th>Venta ($)</th>
+                  <th>Venta (Bs.)</th>
+                  <th>Stock</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="chemProductsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="module-section" id="mod-materias">
+        <div class="card">
+          <div class="card-header">
+            <h2>Agregar / Calcular Materia Prima</h2>
+          </div>
+          <form id="rawMaterialForm">
+            <div class="form-grid">
+              <div class="field">
+                <label>Materia Prima</label>
+                <input type="text" id="mpName" placeholder="Ej. Acetato de Polivinilo (PVA)" required />
+              </div>
+              <div class="field">
+                <label>Cantidad</label>
+                <input type="number" step="0.01" min="0.01" id="mpQty" value="50" required />
+              </div>
+              <div class="field">
+                <label>Unidad</label>
+                <select id="mpUnit">
+                  <option value="kg">kg</option>
+                  <option value="L">L</option>
+                  <option value="gal">gal</option>
+                  <option value="und">und</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Costo Unitario ($ USD)</label>
+                <input type="number" step="0.01" min="0" id="mpUnitCost" value="1.80" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">+ Agregar Materia Prima y Registrar en Historial</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Inventario de Materia Prima y Cálculo de Totales</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Materia Prima</th>
+                  <th>Cantidad</th>
+                  <th>Costo Unit. ($)</th>
+                  <th>Total ($)</th>
+                  <th>Total (Bs.)</th>
+                  <th>Ajuste Rápido</th>
+                </tr>
+              </thead>
+              <tbody id="rawMaterialsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="module-section" id="mod-inventario">
+        <div class="card">
+          <div class="card-header">
+            <h2>Agregar Producto al Inventario (Fabricado o Comprado)</h2>
+          </div>
+          <form id="invProductForm">
+            <div class="form-grid">
+              <div class="field">
+                <label>Nombre del Producto / Pega</label>
+                <input type="text" id="invName" placeholder="Ej. Pega Blanca El Varón 1 Galón" required />
+              </div>
+              <div class="field">
+                <label>Origen</label>
+                <select id="invOrigin">
+                  <option value="Fabricado">Fabricado (Manufactura)</option>
+                  <option value="Comprado">Comprado (Reventa / Insumo)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Cantidad</label>
+                <input type="number" step="0.01" min="0" id="invQty" value="20" required />
+              </div>
+              <div class="field">
+                <label>Costo Unitario ($ USD)</label>
+                <input type="number" step="0.01" min="0" id="invCostUsd" value="3.20" required />
+              </div>
+              <div class="field">
+                <label>Precio Venta ($ USD)</label>
+                <input type="number" step="0.01" min="0" id="invPriceUsd" value="5.50" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-success">+ Guardar en Inventario</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Existencias Actuales en Inventario</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>Origen</th>
+                  <th>Stock</th>
+                  <th>Costo Total ($)</th>
+                  <th>Precio Venta ($)</th>
+                  <th>Precio Venta (Bs.)</th>
+                  <th>Movimiento</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="module-section" id="mod-historial_mp">
+        <div class="card">
+          <div class="card-header">
+            <h2>Historial de Materia Prima</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="filterHistMp" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);">
+                <option value="dia">Día</option>
+                <option value="semana">Semana</option>
+                <option value="mes" selected>Mes</option>
+                <option value="anio">Año</option>
+                <option value="todos">Todo</option>
+              </select>
+              <button type="button" class="btn btn-outline btn-sm" id="downloadHistMpBtn">⬇ Descargar CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Materia Prima</th>
+                  <th>Tipo</th>
+                  <th>Cantidad</th>
+                  <th>Total ($)</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="histMpTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="module-section" id="mod-historial_inv">
+        <div class="card">
+          <div class="card-header">
+            <h2>Historial de Inventario</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="filterHistInv" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);">
+                <option value="dia">Día</option>
+                <option value="semana">Semana</option>
+                <option value="mes" selected>Mes</option>
+                <option value="anio">Año</option>
+                <option value="todos">Todo</option>
+              </select>
+              <button type="button" class="btn btn-outline btn-sm" id="downloadHistInvBtn">⬇ Descargar CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Producto</th>
+                  <th>Movimiento</th>
+                  <th>Cantidad</th>
+                  <th>Valor ($)</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="histInvTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="module-section" id="mod-calculadora">
+        <div class="card">
+          <div class="card-header">
+            <h2>Calculadora de Precios ($ ↔ Bs. BCV)</h2>
+            <span class="rate-pill" id="calcRateLabel">Tasa activa: Bs. 48,50</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="card" style="margin-bottom:0;background:#f8fafc;">
+              <h3 style="font-size:0.95rem;margin-bottom:10px;">Dólares (USD) → Bolívares (Bs. BCV)</h3>
+              <div class="field">
+                <label for="calcUsdInput">Monto en Dólares ($)</label>
+                <input type="number" step="0.01" id="calcUsdInput" value="10.00" />
+              </div>
+              <p style="font-size:1.15rem;font-weight:800;color:var(--primary-dark);" id="calcUsdToBsResult">
+                = Bs. 485,00
+              </p>
+            </div>
+
+            <div class="card" style="margin-bottom:0;background:#f8fafc;">
+              <h3 style="font-size:0.95rem;margin-bottom:10px;">Bolívares (Bs. BCV) → Dólares (USD)</h3>
+              <div class="field">
+                <label for="calcBsInput">Monto en Bolívares (Bs.)</label>
+                <input type="number" step="0.01" id="calcBsInput" value="485.00" />
+              </div>
+              <p style="font-size:1.15rem;font-weight:800;color:#15803d;" id="calcBsToUsdResult">
+                = $10.00 USD
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="module-section" id="mod-ajustes_general">
+        <div class="card">
+          <div class="card-header">
+            <h2>Ajustes Generales, Tasa BCV y Logo Personalizado</h2>
+          </div>
+
+          <form id="companySettingsForm">
+            <div class="form-grid">
+              <div class="field">
+                <label>Nombre de la Empresa</label>
+                <input type="text" id="cfgCompanyName" required />
+              </div>
+              <div class="field">
+                <label>RIF</label>
+                <input type="text" id="cfgRif" required />
+              </div>
+              <div class="field">
+                <label>Correo Oficial</label>
+                <input type="email" id="cfgEmail" required />
+              </div>
+              <div class="field">
+                <label>Tasa Estándar / BCV (Bs. por $1)</label>
+                <input type="number" step="0.01" min="0.01" id="cfgRate" required />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Cargar Logo Personalizado (Aparecerá en inicio, panel y facturas)</label>
+              <input type="file" id="cfgLogoFile" accept="image/*" />
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+              <button type="submit" class="btn btn-primary">Guardar Ajustes</button>
+              <button type="button" class="btn btn-outline" id="resetLogoBtn">Restaurar Logo Predeterminado</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="module-section" id="mod-usuarios_roles">
+        <div class="card">
+          <div class="card-header">
+            <h2>Creación de Usuarios y Roles</h2>
+          </div>
+          <form id="createUserForm">
+            <div class="form-grid">
+              <div class="field">
+                <label>Nombre del Usuario</label>
+                <input type="text" id="newUsrName" placeholder="Ej. Supervisor de Planta" required />
+              </div>
+              <div class="field">
+                <label>Correo Electrónico (Acceso y Recuperación)</label>
+                <input type="email" id="newUsrEmail" placeholder="usuario@correo.com" required />
+              </div>
+              <div class="field">
+                <label>Rol</label>
+                <select id="newUsrRole">
+                  <option value="Administrador">Administrador</option>
+                  <option value="Producción y Almacén">Producción y Almacén</option>
+                  <option value="Facturación y Ventas">Facturación y Ventas</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Clave de Acceso</label>
+                <input type="text" id="newUsrPass" placeholder="Clave del usuario" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-success">+ Crear Usuario</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Usuarios Inscritos en el Sistema</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Correo</th>
+                  <th>Rol</th>
+                  <th>Clave</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="usersTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const KEYS = {
+      USERS: "elvaron_users_v1",
+      CONFIG: "elvaron_company_config_v1",
+      SESSION: "elvaron_active_session_v1",
+      PRODUCTS: "elvaron_products_v1",
+      RAW_MATERIALS: "elvaron_raw_materials_v1",
+      HIST_MP: "elvaron_hist_mp_v1",
+      HIST_INV: "elvaron_hist_inv_v1",
+      INVOICES: "elvaron_invoices_v1"
+    };
+
+    const sessionRaw = localStorage.getItem(KEYS.SESSION);
+    const activeSession = sessionRaw ? JSON.parse(sessionRaw) : null;
+    if (!activeSession || !activeSession.email) {
+      window.location.href = "index.html";
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function getConfig() {
+      const defaults = {
+        companyName: "Pegamentos y Resinas El Varón",
+        rif: "J-41298540-1",
+        email: "manager@quimicoselvaron.com",
+        city: "Barquisimeto, Estado Lara - Venezuela",
+        rateBcv: 48.5,
+        customLogo: ""
+      };
+      try {
+        return { ...defaults, ...JSON.parse(localStorage.getItem(KEYS.CONFIG) || "{}") };
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    function saveConfig(cfg) {
+      localStorage.setItem(KEYS.CONFIG, JSON.stringify(cfg));
+    }
+
+    function getProducts() {
+      const defaults = [
+        { id: "p1", name: "Pega Blanca El Varón 1 Galón", type: "Fabricado", category: "Pega Blanca / PVA", unit: "Galón", stock: 35, costUsd: 3.1, priceUsd: 5.5 },
+        { id: "p2", name: "Resina Industrial El Varón", type: "Fabricado", category: "Resina", unit: "Litro", stock: 24, costUsd: 4.0, priceUsd: 7.2 }
+      ];
+      try {
+        const raw = localStorage.getItem(KEYS.PRODUCTS);
+        if (!raw) {
+          localStorage.setItem(KEYS.PRODUCTS, JSON.stringify(defaults));
+          return defaults;
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    function saveProducts(list) {
+      localStorage.setItem(KEYS.PRODUCTS, JSON.stringify(list));
+    }
+
+    function getRawMaterials() {
+      const defaults = [
+        { id: "mp1", name: "Acetato de Polivinilo (PVA)", qty: 120, unit: "kg", unitCostUsd: 1.75 },
+        { id: "mp2", name: "Resina Base", qty: 80, unit: "L", unitCostUsd: 2.4 }
+      ];
+      try {
+        const raw = localStorage.getItem(KEYS.RAW_MATERIALS);
+        if (!raw) {
+          localStorage.setItem(KEYS.RAW_MATERIALS, JSON.stringify(defaults));
+          return defaults;
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    function saveRawMaterials(list) {
+      localStorage.setItem(KEYS.RAW_MATERIALS, JSON.stringify(list));
+    }
+
+    function getHistMp() {
+      try {
+        return JSON.parse(localStorage.getItem(KEYS.HIST_MP) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHistMp(list) {
+      localStorage.setItem(KEYS.HIST_MP, JSON.stringify(list));
+    }
+
+    function getHistInv() {
+      try {
+        return JSON.parse(localStorage.getItem(KEYS.HIST_INV) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHistInv(list) {
+      localStorage.setItem(KEYS.HIST_INV, JSON.stringify(list));
+    }
+
+    function getInvoices() {
+      try {
+        return JSON.parse(localStorage.getItem(KEYS.INVOICES) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function getUsers() {
+      const defaults = [
+        { id: "usr-manager-01", name: "Gerente Principal", email: "manager@quimicoselvaron.com", role: "Administrador", password: "david1999@@" }
+      ];
+      try {
+        const raw = localStorage.getItem(KEYS.USERS);
+        if (!raw) {
+          localStorage.setItem(KEYS.USERS, JSON.stringify(defaults));
+          return defaults;
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    function saveUsers(list) {
+      localStorage.setItem(KEYS.USERS, JSON.stringify(list));
+    }
+
+    function formatBs(val) {
+      return "Bs. " + Number(val || 0).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatUsd(val) {
+      return "$" + Number(val || 0).toFixed(2);
+    }
+
+    const sidebar = document.getElementById("sidebar");
+    const backdrop = document.getElementById("sidebarBackdrop");
+
+    function setSidebarCollapsed(collapsed) {
+      sidebar.classList.toggle("collapsed", collapsed);
+      const isMobile = window.innerWidth <= 900;
+      backdrop.classList.toggle("show", isMobile && !collapsed);
+    }
+
+    document.getElementById("collapseSidebarBtn").addEventListener("click", () => setSidebarCollapsed(true));
+    document.getElementById("expandMenuBtn").addEventListener("click", () => setSidebarCollapsed(false));
+    backdrop.addEventListener("click", () => setSidebarCollapsed(true));
+
+    if (window.innerWidth <= 900) {
+      sidebar.classList.add("collapsed");
+    }
+
+    document.getElementById("settingsToggleBtn").addEventListener("click", () => {
+      const sub = document.getElementById("settingsSubMenu");
+      const open = sub.classList.toggle("open");
+      document.getElementById("settingsArrow").textContent = open ? "▴" : "▾";
+    });
+
+    function openModule(moduleKey, titleText) {
+      document.querySelectorAll(".module-section").forEach((sec) => sec.classList.remove("active"));
+      const target = document.getElementById("mod-" + moduleKey);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".nav-btn[data-module], .sub-btn[data-module]").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-module") === moduleKey);
+      });
+
+      if (titleText) {
+        document.getElementById("currentModuleTitle").textContent = titleText;
+      }
+
+      setSidebarCollapsed(true);
+      renderAll();
+    }
+
+    document.querySelectorAll(".nav-btn[data-module], .sub-btn[data-module]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openModule(btn.getAttribute("data-module"), btn.getAttribute("data-title"));
+      });
+    });
+
+    function renderLogosAndHeader() {
+      const cfg = getConfig();
+      const svgFallback = `
+        <svg viewBox="0 0 100 100" width="44" height="44">
+          <circle cx="50" cy="50" r="46" fill="#b91c1c" stroke="#fbbf24" stroke-width="3" />
+          <text x="50" y="58" text-anchor="middle" fill="#fff" font-size="30" font-weight="900">EV</text>
+        </svg>
+      `;
+      const logoHtml = cfg.customLogo
+        ? `<img src="${cfg.customLogo}" alt="Logo" />`
+        : svgFallback;
+
+      document.getElementById("sidebarLogo").innerHTML = logoHtml;
+      document.getElementById("heroLogo").innerHTML = logoHtml;
+      document.getElementById("sidebarCompanyName").textContent = cfg.companyName;
+      document.getElementById("heroCompanyTitle").textContent = cfg.companyName;
+      document.getElementById("topbarRateBadge").textContent = `Tasa BCV: ${formatBs(cfg.rateBcv)} / $`;
+      document.getElementById("calcRateLabel").textContent = `Tasa activa: ${formatBs(cfg.rateBcv)}`;
+
+      if (activeSession) {
+        document.getElementById("activeUserLabel").textContent = `${activeSession.name} (${activeSession.role})`;
+        document.getElementById("activeUserEmailLabel").textContent = activeSession.email;
+      }
+
+      document.getElementById("cfgCompanyName").value = cfg.companyName;
+      document.getElementById("cfgRif").value = cfg.rif;
+      document.getElementById("cfgEmail").value = cfg.email;
+      document.getElementById("cfgRate").value = cfg.rateBcv;
+    }
+
+    function filterByPeriod(items, period) {
+      if (period === "todos") return items;
+      const now = new Date();
+      return items.filter((it) => {
+        const d = new Date(it.date || now);
+        const diffDays = (now - d) / (1000 * 60 * 60 * 24);
+        if (period === "dia") return d.toDateString() === now.toDateString();
+        if (period === "semana") return diffDays <= 7;
+        if (period === "mes") return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+        if (period === "anio") return d.getFullYear() === now.getFullYear();
+        return true;
+      });
+    }
+
+    function renderStatsAndDashboard() {
+      const cfg = getConfig();
+      const rate = Number(cfg.rateBcv || 1);
+      const period = document.getElementById("statsPeriod").value;
+
+      const rawList = getRawMaterials();
+      const products = getProducts();
+      const invoices = getInvoices();
+
+      const totalMpInvestment = rawList.reduce((acc, m) => acc + Number(m.qty || 0) * Number(m.unitCostUsd || 0), 0);
+      const stockValueUsd = products.reduce((acc, p) => acc + Number(p.stock || 0) * Number(p.costUsd || 0), 0);
+
+      const periodInvoices = filterByPeriod(invoices, period);
+      const periodSalesUsd = periodInvoices.reduce((acc, f) => acc + Number(f.totalUsd || 0), 0);
+      const allSalesUsd = invoices.reduce((acc, f) => acc + Number(f.totalUsd || 0), 0);
+
+      const periodFactor = period === "semana" ? 0.25 : period === "anio" ? 12 : 1;
+      const periodInvestUsd = totalMpInvestment * periodFactor;
+      const netEstimateUsd = periodSalesUsd + stockValueUsd - periodInvestUsd;
+
+      document.getElementById("dashInvUsd").textContent = formatUsd(totalMpInvestment);
+      document.getElementById("dashInvBs").textContent = formatBs(totalMpInvestment * rate);
+      document.getElementById("dashStockUsd").textContent = formatUsd(stockValueUsd);
+      document.getElementById("dashStockBs").textContent = formatBs(stockValueUsd * rate);
+      document.getElementById("dashSalesUsd").textContent = formatUsd(allSalesUsd);
+      document.getElementById("dashSalesBs").textContent = formatBs(allSalesUsd * rate);
+      document.getElementById("dashProfitUsd").textContent = formatUsd(stockValueUsd + allSalesUsd - totalMpInvestment);
+      document.getElementById("dashProfitStatus").textContent =
+        stockValueUsd + allSalesUsd >= totalMpInvestment ? "Estimación positiva / ganancia" : "En recuperación de inversión";
+
+      document.getElementById("stInvestUsd").textContent = formatUsd(periodInvestUsd);
+      document.getElementById("stInvestBs").textContent = formatBs(periodInvestUsd * rate);
+      document.getElementById("stStockUsd").textContent = formatUsd(stockValueUsd);
+      document.getElementById("stStockBs").textContent = formatBs(stockValueUsd * rate);
+      document.getElementById("stSoldUsd").textContent = formatUsd(periodSalesUsd);
+      document.getElementById("stSoldBs").textContent = formatBs(periodSalesUsd * rate);
+      document.getElementById("stNetUsd").textContent = formatUsd(netEstimateUsd);
+
+      const badge = document.getElementById("stNetBadge");
+      if (netEstimateUsd > 0) {
+        badge.innerHTML = `<span class="badge badge-ok">Ganancia estimada (${period})</span>`;
+      } else if (netEstimateUsd < 0) {
+        badge.innerHTML = `<span class="badge badge-err">Pérdida estimada (${period})</span>`;
+      } else {
+        badge.innerHTML = `<span class="badge badge-warn">Punto de equilibrio</span>`;
+      }
+
+      document.getElementById("statsExplanation").textContent =
+        `Cálculo (${period}): Ventas (${formatUsd(periodSalesUsd)}) + Valor en Stock (${formatUsd(stockValueUsd)}) - Inversión estimada (${formatUsd(periodInvestUsd)}) = ${formatUsd(netEstimateUsd)}.`;
+    }
+
+    function renderChemProducts() {
+      const cfg = getConfig();
+      const rate = Number(cfg.rateBcv || 1);
+      const products = getProducts();
+      const tbody = document.getElementById("chemProductsTbody");
+
+      tbody.innerHTML = products
+        .map(
+          (p) => `
+          <tr>
+            <td><strong>${p.name}</strong></td>
+            <td>${p.category || p.type}</td>
+            <td>${formatUsd(p.costUsd)}</td>
+            <td>${formatUsd(p.priceUsd)}</td>
+            <td>${formatBs(Number(p.priceUsd || 0) * rate)}</td>
+            <td>${Number(p.stock || 0)} ${p.unit || "und"}</td>
+            <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Eliminar</button></td>
+          </tr>
+        `
+        )
+        .join("");
+
+      const previewPrice = Number(document.getElementById("chemPriceUsd").value || 0);
+      document.getElementById("chemPreviewBs").textContent =
+        `Equivalente venta en Bs.: ${formatBs(previewPrice * rate)}`;
+    }
+
+    function deleteProduct(id) {
+      saveProducts(getProducts().filter((p) => p.id !== id));
+      renderAll();
+      showToast("Producto eliminado.");
+    }
+
+    document.getElementById("chemPriceUsd").addEventListener("input", renderChemProducts);
+
+    document.getElementById("chemProductForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("chemName").value.trim();
+      const category = document.getElementById("chemCategory").value;
+      const unit = document.getElementById("chemUnit").value;
+      const costUsd = Number(document.getElementById("chemCostUsd").value || 0);
+      const priceUsd = Number(document.getElementById("chemPriceUsd").value || 0);
+      const stock = Number(document.getElementById("chemInitialStock").value || 0);
+      if (!name) return;
+
+      const products = getProducts();
+      products.unshift({
+        id: "prod-" + Date.now(),
+        name,
+        type: "Fabricado",
+        category,
+        unit,
+        costUsd,
+        priceUsd,
+        stock
+      });
+      saveProducts(products);
+
+      const histInv = getHistInv();
+      histInv.unshift({
+        id: "hinv-" + Date.now(),
+        date: new Date().toISOString(),
+        productName: name,
+        movement: "Producción / Alta Químico",
+        qty: stock,
+        valueUsd: stock * costUsd
+      });
+      saveHistInv(histInv);
+
+      e.target.reset();
+      renderAll();
+      showToast(`Producto químico "${name}" creado y disponible en inventario y factura.`);
+    });
+
+    function renderRawMaterials() {
+      const cfg = getConfig();
+      const rate = Number(cfg.rateBcv || 1);
+      const list = getRawMaterials();
+      const tbody = document.getElementById("rawMaterialsTbody");
+
+      tbody.innerHTML = list
+        .map((m) => {
+          const totalUsd = Number(m.qty || 0) * Number(m.unitCostUsd || 0);
+          return `
+            <tr>
+              <td><strong>${m.name}</strong></td>
+              <td>${Number(m.qty || 0)} ${m.unit}</td>
+              <td>${formatUsd(m.unitCostUsd)}</td>
+              <td>${formatUsd(totalUsd)}</td>
+              <td>${formatBs(totalUsd * rate)}</td>
+              <td>
+                <button type="button" class="btn btn-outline btn-sm" onclick="adjustMp('${m.id}', 10)">+10</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="adjustMp('${m.id}', -10)">-10</button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function adjustMp(id, delta) {
+      const list = getRawMaterials();
+      const item = list.find((m) => m.id === id);
+      if (!item) return;
+      item.qty = Math.max(0, Number(item.qty || 0) + delta);
+      saveRawMaterials(list);
+
+      const hist = getHistMp();
+      hist.unshift({
+        id: "hmp-" + Date.now(),
+        date: new Date().toISOString(),
+        name: item.name,
+        type: delta >= 0 ? "Entrada" : "Salida / Consumo",
+        qty: Math.abs(delta),
+        totalUsd: Math.abs(delta) * Number(item.unitCostUsd || 0)
+      });
+      saveHistMp(hist);
+
+      renderAll();
+      showToast("Materia prima actualizada.");
+    }
+
+    document.getElementById("rawMaterialForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("mpName").value.trim();
+      const qty = Number(document.getElementById("mpQty").value || 0);
+      const unit = document.getElementById("mpUnit").value;
+      const unitCostUsd = Number(document.getElementById("mpUnitCost").value || 0);
+      if (!name) return;
+
+      const list = getRawMaterials();
+      list.unshift({ id: "mp-" + Date.now(), name, qty, unit, unitCostUsd });
+      saveRawMaterials(list);
+
+      const hist = getHistMp();
+      hist.unshift({
+        id: "hmp-" + Date.now(),
+        date: new Date().toISOString(),
+        name,
+        type: "Ingreso",
+        qty,
+        totalUsd: qty * unitCostUsd
+      });
+      saveHistMp(hist);
+
+      e.target.reset();
+      renderAll();
+      showToast("Materia prima agregada.");
+    });
+
+    function renderInventory() {
+      const cfg = getConfig();
+      const rate = Number(cfg.rateBcv || 1);
+      const products = getProducts();
+      const tbody = document.getElementById("inventoryTbody");
+
+      tbody.innerHTML = products
+        .map(
+          (p) => `
+          <tr>
+            <td><strong>${p.name}</strong></td>
+            <td><span class="badge ${p.type === "Fabricado" ? "badge-ok" : "badge-warn"}">${p.type || "Fabricado"}</span></td>
+            <td>${Number(p.stock || 0)}</td>
+            <td>${formatUsd(Number(p.stock || 0) * Number(p.costUsd || 0))}</td>
+            <td>${formatUsd(p.priceUsd)}</td>
+            <td>${formatBs(Number(p.priceUsd || 0) * rate)}</td>
+            <td>
+              <button type="button" class="btn btn-outline btn-sm" onclick="adjustStock('${p.id}', 5)">+5</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="adjustStock('${p.id}', -5)">-5</button>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function adjustStock(id, delta) {
+      const products = getProducts();
+      const p = products.find((x) => x.id === id);
+      if (!p) return;
+      p.stock = Math.max(0, Number(p.stock || 0) + delta);
+      saveProducts(products);
+
+      const hist = getHistInv();
+      hist.unshift({
+        id: "hinv-" + Date.now(),
+        date: new Date().toISOString(),
+        productName: p.name,
+        movement: delta >= 0 ? "Entrada Inventario" : "Salida Inventario",
+        qty: Math.abs(delta),
+        valueUsd: Math.abs(delta) * Number(p.costUsd || 0)
+      });
+      saveHistInv(hist);
+
+      renderAll();
+      showToast("Inventario actualizado.");
+    }
+
+    document.getElementById("invProductForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("invName").value.trim();
+      const type = document.getElementById("invOrigin").value;
+      const stock = Number(document.getElementById("invQty").value || 0);
+      const costUsd = Number(document.getElementById("invCostUsd").value || 0);
+      const priceUsd = Number(document.getElementById("invPriceUsd").value || 0);
+      if (!name) return;
+
+      const products = getProducts();
+      products.unshift({
+        id: "prod-" + Date.now(),
+        name,
+        type,
+        category: type,
+        unit: "und",
+        stock,
+        costUsd,
+        priceUsd
+      });
+      saveProducts(products);
+
+      const hist = getHistInv();
+      hist.unshift({
+        id: "hinv-" + Date.now(),
+        date: new Date().toISOString(),
+        productName: name,
+        movement: `Alta (${type})`,
+        qty: stock,
+        valueUsd: stock * costUsd
+      });
+      saveHistInv(hist);
+
+      e.target.reset();
+      renderAll();
+      showToast("Producto agregado al inventario.");
+    });
+
+    function renderHistories() {
+      const mpPeriod = document.getElementById("filterHistMp").value;
+      const mpItems = filterByPeriod(getHistMp(), mpPeriod);
+      document.getElementById("histMpTbody").innerHTML = mpItems.length
+        ? mpItems
+            .map(
+              (h) => `
+              <tr>
+                <td>${new Date(h.date).toLocaleString("es-VE")}</td>
+                <td>${h.name}</td>
+                <td>${h.type}</td>
+                <td>${h.qty}</td>
+                <td>${formatUsd(h.totalUsd)}</td>
+                <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteHistMp('${h.id}')">Eliminar</button></td>
+              </tr>
+            `
+            )
+            .join("")
+        : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">Sin registros en este periodo.</td></tr>`;
+
+      const invPeriod = document.getElementById("filterHistInv").value;
+      const invItems = filterByPeriod(getHistInv(), invPeriod);
+      document.getElementById("histInvTbody").innerHTML = invItems.length
+        ? invItems
+            .map(
+              (h) => `
+              <tr>
+                <td>${new Date(h.date).toLocaleString("es-VE")}</td>
+                <td>${h.productName}</td>
+                <td>${h.movement}</td>
+                <td>${h.qty}</td>
+                <td>${formatUsd(h.valueUsd)}</td>
+                <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteHistInv('${h.id}')">Eliminar</button></td>
+              </tr>
+            `
+            )
+            .join("")
+        : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">Sin registros en este periodo.</td></tr>`;
+    }
+
+    function deleteHistMp(id) {
+      saveHistMp(getHistMp().filter((x) => x.id !== id));
+      renderHistories();
+    }
+
+    function deleteHistInv(id) {
+      saveHistInv(getHistInv().filter((x) => x.id !== id));
+      renderHistories();
+    }
+
+    document.getElementById("filterHistMp").addEventListener("change", renderHistories);
+    document.getElementById("filterHistInv").addEventListener("change", renderHistories);
+
+    function downloadCsv(filename, rows) {
+      const csv = rows.map((r) => r.map((cell) => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("downloadHistMpBtn").addEventListener("click", () => {
+      const period = document.getElementById("filterHistMp").value;
+      const rows = [["Fecha", "Materia Prima", "Tipo", "Cantidad", "Total USD"]];
+      filterByPeriod(getHistMp(), period).forEach((h) => rows.push([h.date, h.name, h.type, h.qty, h.totalUsd]));
+      downloadCsv(`historial_materia_prima_${period}.csv`, rows);
+    });
+
+    document.getElementById("downloadHistInvBtn").addEventListener("click", () => {
+      const period = document.getElementById("filterHistInv").value;
+      const rows = [["Fecha", "Producto", "Movimiento", "Cantidad", "Valor USD"]];
+      filterByPeriod(getHistInv(), period).forEach((h) => rows.push([h.date, h.productName, h.movement, h.qty, h.valueUsd]));
+      downloadCsv(`historial_inventario_${period}.csv`, rows);
+    });
+
+    function updateCalculator() {
+      const rate = Number(getConfig().rateBcv || 1);
+      const usd = Number(document.getElementById("calcUsdInput").value || 0);
+      const bs = Number(document.getElementById("calcBsInput").value || 0);
+      document.getElementById("calcUsdToBsResult").textContent = "= " + formatBs(usd * rate);
+      document.getElementById("calcBsToUsdResult").textContent = "= " + formatUsd(rate > 0 ? bs / rate : 0) + " USD";
+    }
+    document.getElementById("calcUsdInput").addEventListener("input", updateCalculator);
+    document.getElementById("calcBsInput").addEventListener("input", updateCalculator);
+
+    document.getElementById("companySettingsForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const cfg = getConfig();
+      const fileInput = document.getElementById("cfgLogoFile");
+
+      const applySave = (logoData) => {
+        const updated = {
+          ...cfg,
+          companyName: document.getElementById("cfgCompanyName").value.trim() || cfg.companyName,
+          rif: document.getElementById("cfgRif").value.trim() || cfg.rif,
+          email: document.getElementById("cfgEmail").value.trim() || cfg.email,
+          rateBcv: Number(document.getElementById("cfgRate").value || cfg.rateBcv),
+          customLogo: logoData !== undefined ? logoData : cfg.customLogo
+        };
+        saveConfig(updated);
+        renderAll();
+        showToast("Ajustes, tasa BCV y logo guardados.");
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = () => applySave(reader.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        applySave(undefined);
+      }
+    });
+
+    document.getElementById("resetLogoBtn").addEventListener("click", () => {
+      const cfg = getConfig();
+      cfg.customLogo = "";
+      saveConfig(cfg);
+      renderAll();
+      showToast("Logo restaurado al emblema predeterminado.");
+    });
+
+    function renderUsers() {
+      const users = getUsers();
+      document.getElementById("usersTbody").innerHTML = users
+        .map(
+          (u) => `
+          <tr>
+            <td><strong>${u.name}</strong></td>
+            <td>${u.email}</td>
+            <td><span class="badge badge-ok">${u.role}</span></td>
+            <td><code>${u.password}</code></td>
+            <td>
+              ${
+                u.email.toLowerCase() === "manager@quimicoselvaron.com"
+                  ? `<span style="font-size:0.78rem;color:var(--muted);">Principal</span>`
+                  : `<button type="button" class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}')">Eliminar</button>`
+              }
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function deleteUser(id) {
+      saveUsers(getUsers().filter((u) => u.id !== id));
+      renderUsers();
+      showToast("Usuario eliminado.");
+    }
+
+    document.getElementById("createUserForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("newUsrName").value.trim();
+      const email = document.getElementById("newUsrEmail").value.trim().toLowerCase();
+      const role = document.getElementById("newUsrRole").value;
+      const password = document.getElementById("newUsrPass").value;
+      if (!name || !email || !password) return;
+
+      const users = getUsers();
+      if (users.some((u) => u.email.toLowerCase() === email)) {
+        showToast("Ese correo ya está registrado.");
+        return;
+      }
+
+      users.push({ id: "usr-" + Date.now(), name, email, role, password, active: true });
+      saveUsers(users);
+      e.target.reset();
+      renderUsers();
+      showToast(`Usuario ${email} creado correctamente.`);
+    });
+
+    document.getElementById("statsPeriod").addEventListener("change", renderStatsAndDashboard);
+    document.getElementById("recalcStatsBtn").addEventListener("click", renderStatsAndDashboard);
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem(KEYS.SESSION);
+      window.location.href = "index.html";
+    });
+
+    function renderAll() {
+      renderLogosAndHeader();
+      renderStatsAndDashboard();
+      renderChemProducts();
+      renderRawMaterials();
+      renderInventory();
+      renderHistories();
+      renderUsers();
+      updateCalculator();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
