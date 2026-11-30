@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Facturación Fiscal — Pegamentos y Resinas El Varón</title>
+  <title>Facturación y Presupuestos — Pegamentos y Resinas El Varón</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     :root {
@@ -11,6 +11,7 @@
       --card: #ffffff;
       --primary: #b91c1c;
       --primary-dark: #7f1d1d;
+      --accent: #d97706;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
@@ -91,12 +92,14 @@
 
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-dark); }
+    .btn-amber { background: var(--accent); color: #fff; }
+    .btn-amber:hover { background: #b45309; }
     .btn-success { background: #15803d; color: #fff; }
     .btn-dark { background: #1e293b; color: #fff; border: 1px solid rgba(255,255,255,0.18); }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
     .btn-danger { background: #dc2626; color: #fff; }
     .btn-whatsapp { background: #16a34a; color: #fff; }
-    .btn-gmail { background: #2563eb; color: #fff; }
+    .btn-zoho { background: #1d4ed8; color: #fff; }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 7px; }
 
     .container {
@@ -130,6 +133,36 @@
       font-weight: 800;
     }
 
+    .mode-switch {
+      display: inline-flex;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .mode-btn.active.presupuesto {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -142,6 +175,10 @@
       grid-template-columns: 2fr 1fr 1fr auto;
       gap: 12px;
       align-items: end;
+    }
+
+    .field {
+      margin-bottom: 10px;
     }
 
     .field label {
@@ -252,12 +289,23 @@
     .totals-box {
       margin-top: 16px;
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .convert-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
     }
 
     .totals-card {
       width: 100%;
       max-width: 390px;
+      margin-left: auto;
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -278,6 +326,29 @@
       font-size: 1rem;
       font-weight: 800;
       color: var(--primary-dark);
+    }
+
+    .history-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-pill {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-pill.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
     }
 
     .modal-backdrop {
@@ -349,16 +420,16 @@
       <div class="topbar-logo" id="topLogoBox"></div>
       <div>
         <div style="font-weight:800;font-size:0.95rem;" id="topCompanyName">Pegamentos y Resinas El Varón</div>
-        <div style="font-size:0.74rem;color:#cbd5e1;">Facturación Legal · Barquisimeto, Lara — Venezuela</div>
+        <div style="font-size:0.74rem;color:#cbd5e1;">Facturación y Presupuestos · Barquisimeto, Lara — Venezuela</div>
       </div>
     </div>
 
     <div class="topbar-actions">
-      <a href="app.html" class="btn btn-dark">← Volver al Panel (app.html)</a>
-      <button type="button" class="btn btn-success" id="saveInvoiceBtn">💾 Guardar Factura</button>
+      <a href="app.html" class="btn btn-dark">← Volver a Panel</a>
+      <button type="button" class="btn btn-success" id="saveDocBtn">💾 Guardar Documento</button>
       <button type="button" class="btn btn-outline" id="printBtn">🖨️ Imprimir</button>
       <button type="button" class="btn btn-primary" id="pdfBtn">📄 Descargar PDF</button>
-      <button type="button" class="btn btn-gmail" id="openGmailModalBtn">✉️ Gmail / Correo</button>
+      <button type="button" class="btn btn-zoho" id="openEmailModalBtn">✉️ Correo (Zoho Mail)</button>
       <button type="button" class="btn btn-whatsapp" id="openWaModalBtn">💬 WhatsApp</button>
     </div>
   </header>
@@ -366,7 +437,13 @@
   <main class="container">
     <section class="card no-print">
       <div class="card-header">
-        <h2>Armar Factura con Cálculo Automático ($ y Bs. BCV)</h2>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <h2 id="builderHeading">Armar Factura ($ y Bs. BCV)</h2>
+          <div class="mode-switch">
+            <button type="button" class="mode-btn active" id="modeFacturaBtn" data-mode="factura">🧾 Factura</button>
+            <button type="button" class="mode-btn presupuesto" id="modePresupuestoBtn" data-mode="presupuesto">📋 Presupuesto</button>
+          </div>
+        </div>
         <span style="font-size:0.84rem;font-weight:700;color:#92400e;background:#fef3c7;padding:5px 10px;border-radius:999px;" id="rateBadge">
           Tasa BCV: Bs. 48,50
         </span>
@@ -374,12 +451,12 @@
 
       <div class="form-grid">
         <div class="field">
-          <label>N° de Factura</label>
-          <input type="text" id="invNumber" value="FAC-000104" />
+          <label id="docNumberLabel">N° de Factura</label>
+          <input type="text" id="docNumber" value="FAC-000104" />
         </div>
-        <div class="field">
+        <div class="field" id="controlFieldWrap">
           <label>N° de Control SENIAT</label>
-          <input type="text" id="invControl" value="00-0084921" />
+          <input type="text" id="docControl" value="00-0084921" />
         </div>
         <div class="field">
           <label>Cliente / Razón Social</label>
@@ -413,7 +490,7 @@
           <input type="number" step="0.01" min="0" id="itemPriceUsd" value="0.00" />
         </div>
         <div>
-          <button type="button" class="btn btn-primary" style="width:100%;" id="addItemBtn">+ Agregar a la Factura</button>
+          <button type="button" class="btn btn-primary" style="width:100%;" id="addItemBtn">+ Agregar Ítem</button>
         </div>
       </div>
     </section>
@@ -434,9 +511,9 @@
         </div>
 
         <div style="text-align:right;font-size:0.84rem;">
-          <div style="font-weight:900;font-size:1rem;color:var(--primary-dark);">FACTURA FISCAL</div>
-          <div><strong>N°:</strong> <span id="docInvNumber">FAC-000104</span></div>
-          <div><strong>Control:</strong> <span id="docInvControl">00-0084921</span></div>
+          <div style="font-weight:900;font-size:1rem;color:var(--primary-dark);" id="sheetDocKindLabel">FACTURA FISCAL</div>
+          <div><strong id="sheetDocNumLabel">N° Factura:</strong> <span id="docSheetNumber">FAC-000104</span></div>
+          <div id="sheetControlRow"><strong>Control:</strong> <span id="docSheetControl">00-0084921</span></div>
           <div><strong>Fecha:</strong> <span id="docInvDate"></span></div>
         </div>
       </div>
@@ -466,6 +543,13 @@
       </div>
 
       <div class="totals-box">
+        <div class="convert-bar no-print" id="presupuestoActionBar" style="display:none;">
+          <button type="button" class="btn btn-primary" id="convertToInvoiceBtn">
+            🧾 Terminar y Pasar Presupuesto a Factura
+          </button>
+          <button type="button" class="btn btn-outline" id="clearItemsBtn">Limpiar Ítems</button>
+        </div>
+
         <div class="totals-card">
           <div class="totals-row">
             <span>Subtotal ($):</span>
@@ -476,7 +560,7 @@
             <strong id="sumIvaUsd">$0.00</strong>
           </div>
           <div class="totals-row grand">
-            <span>TOTAL A PAGAR ($):</span>
+            <span>TOTAL ($):</span>
             <span id="sumTotalUsd">$0.00</span>
           </div>
           <div class="totals-row grand" style="border-top:1px dashed #cbd5e1;margin-top:4px;padding-top:8px;color:#0f172a;">
@@ -489,7 +573,14 @@
 
     <section class="card no-print">
       <div class="card-header">
-        <h2>Historial de Facturas Guardadas</h2>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <h2 id="historySectionTitle">Historial de Facturas y Presupuestos</h2>
+          <div class="history-tabs">
+            <button type="button" class="tab-pill active" data-hist-type="facturas">Facturas</button>
+            <button type="button" class="tab-pill" data-hist-type="presupuestos">Presupuestos</button>
+          </div>
+        </div>
+
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <select id="filterInvPeriod" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);">
             <option value="dia">Día</option>
@@ -498,7 +589,7 @@
             <option value="anio">Año</option>
             <option value="todos">Todo</option>
           </select>
-          <button type="button" class="btn btn-outline btn-sm" id="exportInvoicesCsvBtn">⬇ Descargar Historial CSV</button>
+          <button type="button" class="btn btn-outline btn-sm" id="exportCsvBtn">⬇ Descargar CSV</button>
         </div>
       </div>
 
@@ -507,14 +598,14 @@
           <thead>
             <tr>
               <th>Fecha</th>
-              <th>N° Factura</th>
+              <th>N° Documento</th>
               <th>Cliente</th>
               <th>Total ($)</th>
               <th>Total (Bs.)</th>
               <th>Acciones</th>
             </tr>
           </thead>
-          <tbody id="savedInvoicesTbody"></tbody>
+          <tbody id="savedDocsTbody"></tbody>
         </table>
       </div>
     </section>
@@ -523,8 +614,17 @@
   <div class="modal-backdrop" id="sendModal">
     <div class="modal-box">
       <div class="card-header">
-        <h2 id="modalTitle">Enviar Factura + PDF</h2>
+        <h2 id="modalTitle">Enviar Documento + PDF</h2>
         <button type="button" class="btn btn-outline btn-sm" id="closeModalBtn">✕</button>
+      </div>
+
+      <div class="field" id="providerFieldWrap">
+        <label for="emailProviderSelect">Servicio de Correo</label>
+        <select id="emailProviderSelect">
+          <option value="zoho" selected>Zoho Mail</option>
+          <option value="gmail">Gmail</option>
+          <option value="mailto">Correo predeterminado del equipo</option>
+        </select>
       </div>
 
       <div class="field" id="subjectFieldWrap">
@@ -552,6 +652,7 @@
       SESSION: "elvaron_active_session_v1",
       PRODUCTS: "elvaron_products_v1",
       INVOICES: "elvaron_invoices_v1",
+      QUOTES: "elvaron_quotes_v1",
       HIST_INV: "elvaron_hist_inv_v1"
     };
 
@@ -606,6 +707,18 @@
       localStorage.setItem(KEYS.INVOICES, JSON.stringify(list));
     }
 
+    function getQuotes() {
+      try {
+        return JSON.parse(localStorage.getItem(KEYS.QUOTES) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveQuotes(list) {
+      localStorage.setItem(KEYS.QUOTES, JSON.stringify(list));
+    }
+
     function formatUsd(n) {
       return "$" + Number(n || 0).toFixed(2);
     }
@@ -614,8 +727,49 @@
       return "Bs. " + Number(n || 0).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
+    let docMode = "factura";
+    let historyTab = "facturas";
     let invoiceItems = [];
-    let editingInvoiceId = null;
+    let editingDocId = null;
+
+    function applyDocModeUI() {
+      const isQuote = docMode === "presupuesto";
+      document.getElementById("modeFacturaBtn").classList.toggle("active", !isQuote);
+      document.getElementById("modePresupuestoBtn").classList.toggle("active", isQuote);
+
+      document.getElementById("builderHeading").textContent = isQuote
+        ? "Armar Presupuesto ($ y Bs. BCV)"
+        : "Armar Factura ($ y Bs. BCV)";
+      document.getElementById("docNumberLabel").textContent = isQuote ? "N° de Presupuesto" : "N° de Factura";
+      document.getElementById("controlFieldWrap").style.display = isQuote ? "none" : "block";
+      document.getElementById("sheetDocKindLabel").textContent = isQuote ? "PRESUPUESTO / COTIZACIÓN" : "FACTURA FISCAL";
+      document.getElementById("sheetDocNumLabel").textContent = isQuote ? "N° Presupuesto:" : "N° Factura:";
+      document.getElementById("sheetControlRow").style.display = isQuote ? "none" : "block";
+      document.getElementById("presupuestoActionBar").style.display = isQuote ? "flex" : "none";
+
+      if (!editingDocId) {
+        const currentNum = document.getElementById("docNumber").value.trim();
+        if (isQuote && currentNum.startsWith("FAC-")) {
+          document.getElementById("docNumber").value = "PRE-000104";
+        } else if (!isQuote && currentNum.startsWith("PRE-")) {
+          document.getElementById("docNumber").value = "FAC-000104";
+        }
+      }
+
+      renderInvoiceDoc();
+    }
+
+    document.getElementById("modeFacturaBtn").addEventListener("click", () => {
+      docMode = "factura";
+      editingDocId = null;
+      applyDocModeUI();
+    });
+
+    document.getElementById("modePresupuestoBtn").addEventListener("click", () => {
+      docMode = "presupuesto";
+      editingDocId = null;
+      applyDocModeUI();
+    });
 
     function renderBrandAndProducts() {
       const cfg = getConfig();
@@ -697,6 +851,11 @@
       renderInvoiceDoc();
     }
 
+    document.getElementById("clearItemsBtn").addEventListener("click", () => {
+      invoiceItems = [];
+      renderInvoiceDoc();
+    });
+
     function computeTotals() {
       const rate = Number(getConfig().rateBcv || 1);
       const subtotalUsd = invoiceItems.reduce((acc, it) => acc + Number(it.qty || 0) * Number(it.priceUsd || 0), 0);
@@ -707,8 +866,8 @@
     }
 
     function renderInvoiceDoc() {
-      document.getElementById("docInvNumber").textContent = document.getElementById("invNumber").value.trim() || "FAC-000001";
-      document.getElementById("docInvControl").textContent = document.getElementById("invControl").value.trim() || "00-000001";
+      document.getElementById("docSheetNumber").textContent = document.getElementById("docNumber").value.trim() || "FAC-000001";
+      document.getElementById("docSheetControl").textContent = document.getElementById("docControl").value.trim() || "00-000001";
       document.getElementById("docClientName").textContent = document.getElementById("clientName").value.trim() || "Consumidor Final";
       document.getElementById("docClientRif").textContent = document.getElementById("clientRif").value.trim() || "V-00000000-0";
 
@@ -746,36 +905,36 @@
       document.getElementById("sumTotalBs").textContent = formatBs(totalBs);
     }
 
-    ["invNumber", "invControl", "clientName", "clientRif"].forEach((id) => {
+    ["docNumber", "docControl", "clientName", "clientRif"].forEach((id) => {
       document.getElementById(id).addEventListener("input", renderInvoiceDoc);
     });
 
-    document.getElementById("saveInvoiceBtn").addEventListener("click", () => {
+    function saveCurrentAsInvoice(deductInventoryStock) {
       if (!invoiceItems.length) {
-        showToast("Agrega al menos un producto antes de guardar la factura.");
-        return;
+        showToast("Agrega al menos un producto antes de guardar.");
+        return false;
       }
 
       const { totalUsd, totalBs, rate } = computeTotals();
-      const invNumber = document.getElementById("invNumber").value.trim() || "FAC-000001";
+      const docNumber = document.getElementById("docNumber").value.trim() || "FAC-000105";
       const clientName = document.getElementById("clientName").value.trim() || "Consumidor Final";
       const clientRif = document.getElementById("clientRif").value.trim() || "V-00000000-0";
       const list = getInvoices();
 
-      if (editingInvoiceId) {
+      if (docMode === "factura" && editingDocId) {
         const updated = list.map((f) =>
-          f.id === editingInvoiceId
-            ? { ...f, invNumber, clientName, clientRif, items: [...invoiceItems], totalUsd, totalBs, rate }
+          f.id === editingDocId
+            ? { ...f, invNumber: docNumber, clientName, clientRif, items: [...invoiceItems], totalUsd, totalBs, rate }
             : f
         );
         saveInvoices(updated);
-        editingInvoiceId = null;
+        editingDocId = null;
         showToast("Factura modificada en el historial.");
       } else {
         const record = {
           id: "inv-" + Date.now(),
           date: new Date().toISOString(),
-          invNumber,
+          invNumber: docNumber,
           clientName,
           clientRif,
           items: [...invoiceItems],
@@ -786,32 +945,117 @@
         list.unshift(record);
         saveInvoices(list);
 
-        const products = getProducts();
-        const histInv = JSON.parse(localStorage.getItem(KEYS.HIST_INV) || "[]");
-        invoiceItems.forEach((it) => {
-          const prod = products.find((p) => p.id === it.productId);
-          if (prod) {
-            prod.stock = Math.max(0, Number(prod.stock || 0) - Number(it.qty || 0));
-          }
-          histInv.unshift({
-            id: "hinv-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-            date: new Date().toISOString(),
-            productName: it.name,
-            movement: `Venta Factura ${invNumber}`,
-            qty: it.qty,
-            valueUsd: Number(it.qty || 0) * Number(it.priceUsd || 0)
+        if (deductInventoryStock) {
+          const products = getProducts();
+          const histInv = JSON.parse(localStorage.getItem(KEYS.HIST_INV) || "[]");
+          invoiceItems.forEach((it) => {
+            const prod = products.find((p) => p.id === it.productId);
+            if (prod) {
+              prod.stock = Math.max(0, Number(prod.stock || 0) - Number(it.qty || 0));
+            }
+            histInv.unshift({
+              id: "hinv-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+              date: new Date().toISOString(),
+              productName: it.name,
+              movement: `Venta Factura ${docNumber}`,
+              qty: it.qty,
+              valueUsd: Number(it.qty || 0) * Number(it.priceUsd || 0)
+            });
           });
-        });
-        saveProducts(products);
-        localStorage.setItem(KEYS.HIST_INV, JSON.stringify(histInv));
-        showToast("Factura guardada y stock descontado.");
+          saveProducts(products);
+          localStorage.setItem(KEYS.HIST_INV, JSON.stringify(histInv));
+        }
+        showToast("Factura guardada correctamente.");
       }
 
-      renderSavedInvoices();
+      historyTab = "facturas";
+      syncHistoryTabs();
+      renderSavedDocs();
       renderBrandAndProducts();
+      return true;
+    }
+
+    function saveCurrentAsQuote() {
+      if (!invoiceItems.length) {
+        showToast("Agrega al menos un producto antes de guardar el presupuesto.");
+        return false;
+      }
+
+      const { totalUsd, totalBs, rate } = computeTotals();
+      const quoteNumber = document.getElementById("docNumber").value.trim() || "PRE-000104";
+      const clientName = document.getElementById("clientName").value.trim() || "Consumidor Final";
+      const clientRif = document.getElementById("clientRif").value.trim() || "V-00000000-0";
+      const quotes = getQuotes();
+
+      if (docMode === "presupuesto" && editingDocId) {
+        const updated = quotes.map((q) =>
+          q.id === editingDocId
+            ? { ...q, quoteNumber, clientName, clientRif, items: [...invoiceItems], totalUsd, totalBs, rate }
+            : q
+        );
+        saveQuotes(updated);
+        editingDocId = null;
+        showToast("Presupuesto modificado en el historial.");
+      } else {
+        quotes.unshift({
+          id: "pre-" + Date.now(),
+          date: new Date().toISOString(),
+          quoteNumber,
+          clientName,
+          clientRif,
+          items: [...invoiceItems],
+          totalUsd,
+          totalBs,
+          rate
+        });
+        saveQuotes(quotes);
+        showToast("Presupuesto guardado.");
+      }
+
+      historyTab = "presupuestos";
+      syncHistoryTabs();
+      renderSavedDocs();
+      return true;
+    }
+
+    document.getElementById("saveDocBtn").addEventListener("click", () => {
+      if (docMode === "presupuesto") {
+        saveCurrentAsQuote();
+      } else {
+        saveCurrentAsInvoice(true);
+      }
     });
 
-    function filterInvoicesByPeriod(items, period) {
+    document.getElementById("convertToInvoiceBtn").addEventListener("click", () => {
+      if (!invoiceItems.length) {
+        showToast("Agrega productos al presupuesto antes de pasarlo a factura.");
+        return;
+      }
+      saveCurrentAsQuote();
+      docMode = "factura";
+      editingDocId = null;
+      const nextNum = "FAC-" + String(Math.floor(100 + Math.random() * 8999));
+      document.getElementById("docNumber").value = nextNum;
+      applyDocModeUI();
+      saveCurrentAsInvoice(true);
+      showToast(`Presupuesto convertido en Factura ${nextNum}.`);
+    });
+
+    function syncHistoryTabs() {
+      document.querySelectorAll(".tab-pill").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-hist-type") === historyTab);
+      });
+    }
+
+    document.querySelectorAll(".tab-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        historyTab = btn.getAttribute("data-hist-type");
+        syncHistoryTabs();
+        renderSavedDocs();
+      });
+    });
+
+    function filterByPeriod(items, period) {
       if (period === "todos") return items;
       const now = new Date();
       return items.filter((f) => {
@@ -825,65 +1069,103 @@
       });
     }
 
-    function renderSavedInvoices() {
+    function renderSavedDocs() {
       const period = document.getElementById("filterInvPeriod").value;
-      const items = filterInvoicesByPeriod(getInvoices(), period);
-      const tbody = document.getElementById("savedInvoicesTbody");
+      const source = historyTab === "presupuestos" ? getQuotes() : getInvoices();
+      const items = filterByPeriod(source, period);
+      const tbody = document.getElementById("savedDocsTbody");
 
       tbody.innerHTML = items.length
         ? items
-            .map(
-              (f) => `
-              <tr>
-                <td>${new Date(f.date).toLocaleString("es-VE")}</td>
-                <td><strong>${f.invNumber}</strong></td>
-                <td>${f.clientName}</td>
-                <td>${formatUsd(f.totalUsd)}</td>
-                <td>${formatBs(f.totalBs)}</td>
-                <td>
-                  <button type="button" class="btn btn-outline btn-sm" onclick="loadInvoice('${f.id}')">Ver / Modificar</button>
-                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteSavedInvoice('${f.id}')">Eliminar</button>
-                </td>
-              </tr>
-            `
-            )
+            .map((item) => {
+              const num = item.invNumber || item.quoteNumber || "DOC";
+              const convertAction =
+                historyTab === "presupuestos"
+                  ? `<button type="button" class="btn btn-primary btn-sm" onclick="convertSavedQuoteToInvoice('${item.id}')">Pasar a Factura</button>`
+                  : "";
+              return `
+                <tr>
+                  <td>${new Date(item.date).toLocaleString("es-VE")}</td>
+                  <td><strong>${num}</strong></td>
+                  <td>${item.clientName}</td>
+                  <td>${formatUsd(item.totalUsd)}</td>
+                  <td>${formatBs(item.totalBs)}</td>
+                  <td style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="loadSavedDoc('${item.id}')">Ver / Modificar</button>
+                    ${convertAction}
+                    <button type="button" class="btn btn-danger btn-sm" onclick="deleteSavedDoc('${item.id}')">Eliminar</button>
+                  </td>
+                </tr>
+              `;
+            })
             .join("")
-        : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">No hay facturas guardadas en este periodo.</td></tr>`;
+        : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">No hay registros guardados en este periodo.</td></tr>`;
     }
 
-    function loadInvoice(id) {
-      const found = getInvoices().find((f) => f.id === id);
+    function loadSavedDoc(id) {
+      const source = historyTab === "presupuestos" ? getQuotes() : getInvoices();
+      const found = source.find((x) => x.id === id);
       if (!found) return;
-      editingInvoiceId = found.id;
-      document.getElementById("invNumber").value = found.invNumber;
-      document.getElementById("clientName").value = found.clientName;
-      document.getElementById("clientRif").value = found.clientRif;
+
+      docMode = historyTab === "presupuestos" ? "presupuesto" : "factura";
+      editingDocId = found.id;
+      document.getElementById("docNumber").value = found.invNumber || found.quoteNumber || "";
+      document.getElementById("clientName").value = found.clientName || "";
+      document.getElementById("clientRif").value = found.clientRif || "";
       invoiceItems = Array.isArray(found.items) ? [...found.items] : [];
-      renderInvoiceDoc();
+      applyDocModeUI();
       window.scrollTo({ top: 0, behavior: "smooth" });
-      showToast(`Factura ${found.invNumber} cargada para ver o modificar.`);
+      showToast("Documento cargado para ver o modificar.");
     }
 
-    function deleteSavedInvoice(id) {
-      saveInvoices(getInvoices().filter((f) => f.id !== id));
-      renderSavedInvoices();
-      showToast("Factura eliminada del historial.");
+    function convertSavedQuoteToInvoice(quoteId) {
+      const quote = getQuotes().find((q) => q.id === quoteId);
+      if (!quote) return;
+
+      docMode = "factura";
+      editingDocId = null;
+      const nextNum = "FAC-" + String(Math.floor(100 + Math.random() * 8999));
+      document.getElementById("docNumber").value = nextNum;
+      document.getElementById("clientName").value = quote.clientName || "";
+      document.getElementById("clientRif").value = quote.clientRif || "";
+      invoiceItems = Array.isArray(quote.items) ? [...quote.items] : [];
+      applyDocModeUI();
+      saveCurrentAsInvoice(true);
+      showToast(`Presupuesto ${quote.quoteNumber} pasado a Factura ${nextNum}.`);
     }
 
-    document.getElementById("filterInvPeriod").addEventListener("change", renderSavedInvoices);
+    function deleteSavedDoc(id) {
+      if (historyTab === "presupuestos") {
+        saveQuotes(getQuotes().filter((q) => q.id !== id));
+      } else {
+        saveInvoices(getInvoices().filter((f) => f.id !== id));
+      }
+      renderSavedDocs();
+      showToast("Registro eliminado.");
+    }
 
-    document.getElementById("exportInvoicesCsvBtn").addEventListener("click", () => {
+    document.getElementById("filterInvPeriod").addEventListener("change", renderSavedDocs);
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
       const period = document.getElementById("filterInvPeriod").value;
-      const rows = [["Fecha", "N° Factura", "Cliente", "RIF", "Total USD", "Total Bs"]];
-      filterInvoicesByPeriod(getInvoices(), period).forEach((f) =>
-        rows.push([f.date, f.invNumber, f.clientName, f.clientRif, f.totalUsd, f.totalBs])
+      const source = historyTab === "presupuestos" ? getQuotes() : getInvoices();
+      const rows = [["Fecha", "N° Documento", "Cliente", "RIF", "Total USD", "Total Bs"]];
+      filterByPeriod(source, period).forEach((item) =>
+        rows.push([
+          item.date,
+          item.invNumber || item.quoteNumber || "",
+          item.clientName,
+          item.clientRif,
+          item.totalUsd,
+          item.totalBs
+        ])
       );
       const csv = rows.map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `facturas_${period}.csv`;
+      a.download = `${historyTab}_${period}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     });
@@ -891,12 +1173,12 @@
     document.getElementById("printBtn").addEventListener("click", () => window.print());
 
     function generateInvoicePdf() {
-      const invNum = document.getElementById("invNumber").value.trim() || "Factura";
+      const docNum = document.getElementById("docNumber").value.trim() || "Documento";
       const element = document.getElementById("invoicePrintable");
       html2pdf()
         .set({
           margin: 8,
-          filename: `${invNum}_El_Varon.pdf`,
+          filename: `${docNum}_El_Varon.pdf`,
           image: { type: "jpeg", quality: 0.98 },
           html2canvas: { scale: 2, useCORS: true },
           jsPDF: { unit: "mm", format: "letter", orientation: "portrait" }
@@ -907,24 +1189,27 @@
 
     document.getElementById("pdfBtn").addEventListener("click", generateInvoicePdf);
 
-    let sendChannel = "gmail";
+    let sendChannel = "email";
     const sendModal = document.getElementById("sendModal");
 
     function buildDefaultMessage() {
       const cfg = getConfig();
       const { totalUsd, totalBs } = computeTotals();
-      const invNum = document.getElementById("invNumber").value.trim() || "FAC-000001";
+      const docNum = document.getElementById("docNumber").value.trim() || "DOC-001";
+      const kind = docMode === "presupuesto" ? "presupuesto" : "factura";
       const client = document.getElementById("clientName").value.trim() || "Cliente";
-      return `Hola ${client}, le compartimos la factura ${invNum} de ${cfg.companyName} por un total de ${formatUsd(totalUsd)} (${formatBs(totalBs)}). Contacto: ${cfg.email}.`;
+      return `Hola ${client}, le compartimos el/la ${kind} ${docNum} de ${cfg.companyName} por un total de ${formatUsd(totalUsd)} (${formatBs(totalBs)}). Contacto: ${cfg.email}.`;
     }
 
-    document.getElementById("openGmailModalBtn").addEventListener("click", () => {
-      sendChannel = "gmail";
+    document.getElementById("openEmailModalBtn").addEventListener("click", () => {
+      sendChannel = "email";
       const cfg = getConfig();
-      const invNum = document.getElementById("invNumber").value.trim() || "FAC-000001";
-      document.getElementById("modalTitle").textContent = "Enviar por Gmail / Correo + PDF";
+      const docNum = document.getElementById("docNumber").value.trim() || "DOC-001";
+      document.getElementById("modalTitle").textContent = "Enviar por Correo + PDF";
+      document.getElementById("providerFieldWrap").style.display = "block";
+      document.getElementById("emailProviderSelect").value = "zoho";
       document.getElementById("subjectFieldWrap").style.display = "block";
-      document.getElementById("msgSubject").value = `Factura ${invNum} — ${cfg.companyName}`;
+      document.getElementById("msgSubject").value = `${docMode === "presupuesto" ? "Presupuesto" : "Factura"} ${docNum} — ${cfg.companyName}`;
       document.getElementById("msgBody").value = buildDefaultMessage();
       sendModal.classList.add("open");
     });
@@ -932,6 +1217,7 @@
     document.getElementById("openWaModalBtn").addEventListener("click", () => {
       sendChannel = "whatsapp";
       document.getElementById("modalTitle").textContent = "Enviar por WhatsApp + PDF";
+      document.getElementById("providerFieldWrap").style.display = "none";
       document.getElementById("subjectFieldWrap").style.display = "none";
       document.getElementById("msgBody").value = buildDefaultMessage();
       sendModal.classList.add("open");
@@ -949,10 +1235,24 @@
       const toEmail = document.getElementById("clientEmail").value.trim() || getConfig().email;
       const phone = document.getElementById("clientPhone").value.trim().replace(/\D/g, "");
 
-      if (sendChannel === "gmail") {
+      if (sendChannel === "email") {
+        const provider = document.getElementById("emailProviderSelect").value;
         const subj = encodeURIComponent(document.getElementById("msgSubject").value);
-        const body = encodeURIComponent(bodyText + "\n\n(Adjunta el PDF descargado automáticamente)");
-        window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(toEmail)}&su=${subj}&body=${body}`, "_blank");
+        const fullBody = encodeURIComponent(bodyText + "\n\n(Adjunta el PDF descargado automáticamente)");
+
+        if (provider === "zoho") {
+          window.open(
+            `https://mail.zoho.com/zm/#mail/compose?to=${encodeURIComponent(toEmail)}&subject=${subj}&body=${fullBody}`,
+            "_blank"
+          );
+        } else if (provider === "gmail") {
+          window.open(
+            `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(toEmail)}&su=${subj}&body=${fullBody}`,
+            "_blank"
+          );
+        } else {
+          window.location.href = `mailto:${encodeURIComponent(toEmail)}?subject=${subj}&body=${fullBody}`;
+        }
       } else {
         const waUrl = phone
           ? `https://wa.me/${phone}?text=${encodeURIComponent(bodyText)}`
@@ -964,8 +1264,8 @@
     });
 
     renderBrandAndProducts();
-    renderInvoiceDoc();
-    renderSavedInvoices();
+    applyDocModeUI();
+    renderSavedDocs();
   </script>
 </body>
 </html>
